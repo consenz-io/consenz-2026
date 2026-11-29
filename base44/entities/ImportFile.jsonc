@@ -1,0 +1,63 @@
+{
+  "name": "ImportFile",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string",
+      "description": "User who uploaded the file"
+    },
+    "fileUri": {
+      "type": "string",
+      "description": "Private storage URI of the uploaded file"
+    },
+    "fileName": {
+      "type": "string",
+      "description": "Original file name"
+    }
+  },
+  "required": [
+    "userId",
+    "fileUri"
+  ],
+  "rls": {
+    "create": {
+      "data.userId": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.userId": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.userId": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.userId": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

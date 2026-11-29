@@ -303,10 +303,29 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { fileUri, fileUrl, fileName } = await req.json();
+    const { importFileId, fileUrl, fileName } = await req.json();
     const appId = secrets.get('BASE44_APP_ID');
     let analysisUrl;
-    if (fileUri !== undefined) {
+    let fileUri = null;
+    let uploadName = typeof fileName === 'string' ? fileName.slice(0, 200) : '';
+
+    if (importFileId !== undefined) {
+      // A private upload is reachable only through the record its uploader
+      // created: ImportFile.create forces userId to the caller, and created_by_id
+      // is set by the platform. A file address alone (another user's mp/private
+      // URI) therefore proves nothing and is never signed here.
+      if (typeof importFileId !== 'string' || !/^[a-zA-Z0-9]{20,40}$/.test(importFileId)) {
+        return Response.json({ error: 'Invalid uploaded file reference' }, { status: 400 });
+      }
+      const records = await base44.asServiceRole.entities.ImportFile
+        .filter({ id: importFileId })
+        .catch(() => []);
+      const record = records[0];
+      if (!record || record.created_by_id !== user.id || record.userId !== user.id) {
+        return Response.json({ error: 'Invalid uploaded file reference' }, { status: 400 });
+      }
+      fileUri = record.fileUri;
+      uploadName = typeof record.fileName === 'string' ? record.fileName.slice(0, 200) : uploadName;
       const prefix = `mp/private/${appId}/`;
       if (typeof fileUri !== 'string' || fileUri.length > 1000 ||
           !fileUri.startsWith(prefix) || !fileUri.slice(prefix.length) ||
@@ -350,7 +369,7 @@ export default async function(req) {
       return signed_url;
     };
 
-    const wordFile = isWordFile(fileName);
+    const wordFile = isWordFile(uploadName);
 
     if (wordFile) {
       const response = await fetch(await sign());

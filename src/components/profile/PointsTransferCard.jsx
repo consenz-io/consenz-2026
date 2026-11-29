@@ -35,6 +35,7 @@ const LABELS = {
     invalid: "יש להזין מספר נקודות שלם וחיובי",
     failed: "הפעולה נכשלה. נסו שוב",
     notAdmin: "רק אדמין של מסמך יכול להעניק נקודות",
+    amountCap: "עד 100,000 נקודות בהענקה אחת",
     close: "סגירה",
   },
   ar: {
@@ -60,6 +61,7 @@ const LABELS = {
     invalid: "أدخل عددًا صحيحًا وموجبًا من النقاط",
     failed: "فشلت العملية. حاول مرة أخرى",
     notAdmin: "مشرف الوثيقة فقط يمكنه منح النقاط",
+    amountCap: "حتى 100,000 نقطة في المنح الواحد",
     close: "إغلاق",
   },
   en: {
@@ -85,6 +87,7 @@ const LABELS = {
     invalid: "Enter a whole, positive number of points",
     failed: "The action failed. Please try again",
     notAdmin: "Only a document admin can grant points",
+    amountCap: "Up to 100,000 points per grant",
     close: "Close",
   },
 };
@@ -93,6 +96,7 @@ const ERROR_CODES = {
   INSUFFICIENT_POINTS: "insufficient",
   INVALID_AMOUNT: "invalid",
   CANNOT_TRANSFER_TO_SELF: "invalid",
+  AMOUNT_EXCEEDS_CAP: "amountCap",
   NOT_DOCUMENT_ADMIN: "notAdmin",
   RECIPIENT_NOT_FOUND: "failed",
 };

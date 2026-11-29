@@ -154,18 +154,29 @@ export default function CreateDocument() {
     setIsProcessing(true);
     setProcessingStage("מעלה קובץ...");
 
+    let importFileId = null;
     try {
       console.log("[PDF Upload] Starting file upload...", file.name, file.size);
       const startTime = Date.now();
       
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       console.log("[PDF Upload] File uploaded in", Date.now() - startTime, "ms");
+
+      // Register the upload as a record this user owns. The extraction function
+      // resolves the private file only through that record, so knowing another
+      // user's file address is never enough to have it read.
+      const importFile = await base44.entities.ImportFile.create({
+        userId: user.id,
+        fileUri: file_uri,
+        fileName: file.name,
+      });
+      importFileId = importFile.id;
       
       setProcessingStage(language === 'he' ? 'מחלץ תוכן ובודק שלמות מול הקובץ המקורי...' : language === 'ar' ? 'جارٍ استخراج المحتوى والتحقق من اكتماله مقابل الملف الأصلي...' : 'Extracting content and checking completeness against the original file...');
       console.log("[PDF Upload] Starting LLM analysis...");
       const llmStartTime = Date.now();
 
-      const response = await base44.functions.invoke('extractDocumentStructure', { fileUri: file_uri, fileName: file.name });
+      const response = await base44.functions.invoke('extractDocumentStructure', { importFileId });
       const result = response.data;
       const report = result?.completeness || { status: 'uncertain' };
       setCompleteness(report);
@@ -238,6 +249,8 @@ export default function CreateDocument() {
       setUploadedFile(null);
       setExtractedStructure(null);
     } finally {
+      // The upload record only carries the file address through this extraction.
+      if (importFileId) base44.entities.ImportFile.delete(importFileId).catch(() => {});
       console.log("[PDF Upload] Process finished");
       setIsProcessing(false);
       setTimeout(() => setProcessingStage(""), 2000);
