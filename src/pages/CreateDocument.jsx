@@ -90,8 +90,10 @@ export default function CreateDocument() {
   const [extractedStructure, setExtractedStructure] = useState(null);
   const [processingStage, setProcessingStage] = useState("");
   const [completeness, setCompleteness] = useState(null);
-  const importBlocked = isProcessing || (completeness && completeness.status !== 'passed');
-  const completenessBlockedMessage = language === 'he' ? 'יצירת המסמך חסומה עד לסיום בדיקת שלמות מוצלחת.' : language === 'ar' ? 'إنشاء المستند محظور حتى نجاح فحص الاكتمال.' : 'Creation is blocked until completeness verification succeeds.';
+  // Only a detected omission blocks creation. An inconclusive check is shown as
+  // a warning so the user can review what was extracted instead of losing it.
+  const importBlocked = isProcessing || completeness?.status === 'missing';
+  const completenessBlockedMessage = language === 'he' ? 'זוהה תוכן חסר בחילוץ. הוסף את החסר ידנית או העלה את הקובץ מחדש.' : language === 'ar' ? 'اكتُشف محتوى مفقود. أضف الناقص يدويًا أو أعد رفع الملف.' : 'Missing content was detected. Add what is missing manually or upload the file again.';
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -163,11 +165,10 @@ export default function CreateDocument() {
       console.log("[PDF Upload] Starting LLM analysis...");
       const llmStartTime = Date.now();
 
-      const response = await base44.functions.invoke('extractDocumentStructure', { fileUri: file_uri });
+      const response = await base44.functions.invoke('extractDocumentStructure', { fileUri: file_uri, fileName: file.name });
       const result = response.data;
       const report = result?.completeness || { status: 'uncertain' };
       setCompleteness(report);
-      if (report.status !== 'passed') return;
        
       console.log("[PDF Upload] LLM completed in", Date.now() - llmStartTime, "ms");
       console.log("[PDF Upload] Result:", JSON.stringify(result).substring(0, 500));
