@@ -26,7 +26,9 @@
         "admin_group_new_participant",
         "admin_group_document_view",
         "similarity_check_failed",
-        "translation_suggestion"
+        "translation_suggestion",
+        "points_received",
+        "points_granted"
       ],
       "description": "Type of notification"
     },

@@ -183,6 +183,10 @@ export default function NotificationBell({ user }) {
         return '📝';
       case 'section_deleted':
         return '🗑️';
+      case 'points_received':
+        return '🪙';
+      case 'points_granted':
+        return '🎁';
       default:
         return '🔔';
     }

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { addPointsAtomic, resolveDisplayName, isRecordId } from '../../shared/pointsOperations.ts';
+import { notifyPointsReceived } from '../../shared/pointsNotifications.ts';
 
 // Grants points to another user, without a limit, on behalf of a document
 // admin. The points land in the recipient's single personal balance.
@@ -72,6 +73,13 @@ export default async function(req) {
     if (result.error) {
       return Response.json({ error: result.error }, { status: 400 });
     }
+
+    await notifyPointsReceived(sr, {
+      userId: recipientUserId,
+      amount,
+      giverName: granterName,
+      kind: 'grant',
+    });
 
     return Response.json({ success: true });
   } catch (error) {

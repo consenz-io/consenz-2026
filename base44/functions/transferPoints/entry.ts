@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { withUsersLock, resolveDisplayName, isRecordId } from '../../shared/pointsOperations.ts';
+import { notifyPointsReceived } from '../../shared/pointsNotifications.ts';
 
 // Moves points from the signed-in user to another user. Points are a single
 // personal balance, so the sender's balance must cover the transfer.
@@ -96,6 +97,13 @@ export default async function(req) {
       const status = outcome.error === 'INSUFFICIENT_POINTS' ? 400 : 403;
       return Response.json({ error: outcome.error }, { status });
     }
+
+    await notifyPointsReceived(sr, {
+      userId: recipientUserId,
+      amount,
+      giverName: senderName,
+      kind: 'transfer',
+    });
 
     return Response.json({ success: true, balance: outcome.balance });
   } catch (error) {

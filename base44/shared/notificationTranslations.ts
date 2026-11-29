@@ -73,6 +73,11 @@ const NOTIFICATION_TRANSLATIONS: Record<string, Record<string, string>> = {
     // notifySuggestionReopened — admin returns an expired/rejected suggestion to voting
     suggestionReopenedTitle: "Suggestion returned to voting",
     suggestionReopenedMessage: "The suggestion \"{title}\" was returned to voting by the document admin",
+    // points transfers and document-admin grants
+    pointsReceivedTitle: "You received points",
+    pointsReceivedMessage: "{name} sent you {points} points",
+    pointsGrantedTitle: "You received points from a document admin",
+    pointsGrantedMessage: "{name} granted you {points} points",
   },
   he: {
     replyTitle: "תשובה לתגובה שלך",
@@ -126,6 +131,11 @@ const NOTIFICATION_TRANSLATIONS: Record<string, Record<string, string>> = {
     adminDocumentViewMessage: "{name} צפה/תה במסמך \"{doc}\"",
     suggestionReopenedTitle: "הצעה חזרה להצבעה",
     suggestionReopenedMessage: "ההצעה \"{title}\" הוחזרה להצבעה על ידי מנהל המסמך",
+    // העברות נקודות ומענקים של מנהלי מסמכים
+    pointsReceivedTitle: "קיבלת נקודות",
+    pointsReceivedMessage: "{name} העביר/ה לך {points} נקודות",
+    pointsGrantedTitle: "קיבלת נקודות ממנהל מסמך",
+    pointsGrantedMessage: "{name} העניק/ה לך {points} נקודות",
   },
   ar: {
     replyTitle: "رد على تعليقك",
@@ -179,6 +189,11 @@ const NOTIFICATION_TRANSLATIONS: Record<string, Record<string, string>> = {
     adminDocumentViewMessage: "{name} اطّلع على المستند \"{doc}\"",
     suggestionReopenedTitle: "عاد الاقتراح إلى التصويت",
     suggestionReopenedMessage: "تمت إعادة الاقتراح \"{title}\" إلى التصويت من قبل مدير المستند",
+    // تحويلات النقاط ومنح المشرفين
+    pointsReceivedTitle: "لقد استلمت نقاطًا",
+    pointsReceivedMessage: "{name} حوّل إليك {points} نقطة",
+    pointsGrantedTitle: "لقد استلمت نقاطًا من مشرف وثيقة",
+    pointsGrantedMessage: "{name} منحك {points} نقطة",
   },
 };
 
