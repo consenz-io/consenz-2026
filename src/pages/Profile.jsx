@@ -96,7 +96,7 @@ export default function Profile() {
   const isOwnProfile = !viewUserId || currentUser && viewUserId === currentUser.id;
   const isLoading = viewUserId ? viewUserLoading || viewUserProfileLoading : false;
 
-  const { data: pointsTransactions } = useQuery({
+  const { data: pointsTransactions = [] } = useQuery({
     queryKey: ['pointsTransactions', user?.id],
     // Only the latest 200 entries — the balance itself comes from user.points,
     // so loading a lifetime of transactions just to render a list is wasted
@@ -105,7 +105,8 @@ export default function Profile() {
     // Loaded only once the history panel is opened — every profile view used to
     // download 200 transaction records that stayed collapsed behind a toggle.
     enabled: showPointsHistory && !!user?.id,
-    initialData: [],
+    // initialData: [] would mark the query as freshly fetched, so opening the
+    // panel would show an empty history and never load the real one.
     staleTime: 60 * 1000
   });
 

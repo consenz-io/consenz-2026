@@ -102,7 +102,9 @@ export default function FloatingPointsBadge() {
       .filter({ userId: user.id }, { sort: '-created_date', limit: 100 })
       .then((page) => page.items),
     enabled: !!user?.id,
-    initialData: [],
+    // No initialData here: seeding the cache with [] marks the query as freshly
+    // fetched, so with staleTime and refetchOnWindowFocus:false it never actually
+    // requests the history and the feed stays empty.
     staleTime: 60 * 1000,
   });
 
