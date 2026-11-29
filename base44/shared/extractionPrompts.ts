@@ -12,6 +12,14 @@ const INTEGRITY_RULES = `INTEGRITY RULES:
 - Do not use knowledge about document types, templates, government agencies or standard forms.
 - If you cannot read the source, return totalPages 0 and an empty topics list instead of guessing.`;
 
+const SECTION_RULES = `HOW TO CUT SECTIONS:
+- One section is one clause that can be discussed and voted on independently: it starts at the clause's number, heading or opening sentence and ends where the next clause starts. Never split one clause into several sections, and never pack two clauses into one.
+- Never cut inside a sentence, a numbered list, a table, a quote, a definition or an example. When a sentence, list or table runs onto the next paragraph or page, it stays in the same section.
+- A heading belongs to the clause it opens: the heading is the topic title, and the section content starts with the clause text itself. Never repeat the heading inside the section content, and never return a section that holds only a heading, a clause number, a title line, a name or a date.
+- Sub-items such as (a), (1) or (i) belong to the clause that introduces them, unless the document itself numbers them as separate clauses.
+- When the scope starts with the continuation of a clause from an earlier page, keep that continuation whole and in one piece with the rest of the clause; never start with a fragment that has no subject or verb.
+- A name, signature line, role, date, address, letterhead or metadata line is not a clause: never open a section for one on its own. Keep each with the clause it belongs to, and keep a signature block whole in one section under the heading it appears under.`;
+
 // Front matter is real text but not body text: it describes the document
 // instead of forming part of it, so it goes to the description.
 const FRONT_MATTER_RULES = `FRONT MATTER IS NOT BODY TEXT:
@@ -19,14 +27,15 @@ const FRONT_MATTER_RULES = `FRONT MATTER IS NOT BODY TEXT:
 - A table of contents, index or list of chapters is front matter. Never transcribe it as a section, and never use its entries as headings of the document.
 - Running headers, footers, page numbers, watermarks and notes repeated on every page are not body text.
 - A blank page, or a page with no readable text, contributes nothing.
-- The caller puts front matter into the description. Appendices, annexes, schedules, tables, notes and signatures are body content and must be transcribed in full.`;
+- The caller puts front matter into the description: never create a topic or a section for it, not even one titled Cover, Metadata, Document details or the like.
+- Appendices, annexes, schedules, tables, notes and signatures are body content and must be transcribed in full.`;
 
 const TRANSCRIPTION_RULES = `NON-NEGOTIABLE RULES:
 - Section content is consecutive original text, word for word and in source order. Preserve spelling, punctuation, numbers, examples, repetitions, grammatical errors and level of detail. Never paraphrase, shorten, translate, correct, merge or reword. Do not replace body text with an overview or key points.
 - Write only text you can see in the scope. Never add a sentence, clause, heading, form field or example from prior knowledge of similar documents.
 - Do not stop early. Transcribe the whole scope, including its last paragraph, trailing list items, tables, notes, captions and signatures.
 - Every readable block in the scope appears exactly once. Follow the logical reading order for columns, keep table rows with their cells and headings, keep list numbering, and rejoin words and paragraphs split by layout or by the scope boundary. A page break is not a topic boundary.
-- A section is one coherent clause that can be discussed and voted on independently. Respect explicit numbering and cross-references. Keep a lead-in with its list, and an exception with the rule it qualifies. Never split mid-sentence.
+- Respect explicit numbering and cross-references. Keep a lead-in with its list, and an exception with the rule it qualifies.
 - Text that sits before the first heading, or under no heading at all, must still be transcribed: place it under the first topic, or under a short neutral topic title in the source language. Never drop a paragraph, sentence or note because the plan has no heading for it.
 - Topic titles are the document's real headings, exactly as written and numbered. When the scope continues a heading that already started, reuse its exact title so the parts merge. Never invent a new title for a heading that already exists in the plan.
 - Section content is plain text with paragraph breaks: no HTML, no Markdown, no commentary, no newly written connecting sentences.
@@ -65,6 +74,7 @@ export function buildSectionPrompt({ fileUrl, sourceText, plan, from, to }) {
 SCOPE: ${scope}.
 
 ${TRANSCRIPTION_RULES}
+${SECTION_RULES}
 ${FRONT_MATTER_RULES}
 - Read only the scope, but read all of it. If a clause or list continues past the end of the scope, transcribe the part inside the scope and stop there; the next part continues it.
 
