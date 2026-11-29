@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import { TUTORIAL_STATE_EVENT } from './tutorialStorage';
 
 const STORAGE_KEY = 'consenz_tutorial';
 
@@ -25,6 +26,8 @@ function saveState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {}
+  // Announce the change so the tour buttons update instantly, without polling.
+  window.dispatchEvent(new Event(TUTORIAL_STATE_EVENT));
 }
 
 // ─── Server sync helpers ──────────────────────────────────────────────────────

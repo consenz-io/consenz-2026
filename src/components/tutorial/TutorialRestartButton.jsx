@@ -4,8 +4,8 @@ import { PlayCircle } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
 import { base44 } from '@/api/base44Client';
 import { tTutorial } from './tutorialSteps';
+import { readTutorialState, writeTutorialState, subscribeTutorialState } from './tutorialStorage';
 
-const STORAGE_KEY = 'consenz_tutorial';
 const LAST_DOC_KEY = 'consenz_last_doc_url';
 
 function isDocumentPage(pathname) {
@@ -25,14 +25,8 @@ function isSuggestionPage(pathname) {
 }
 
 function readPaused() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const s = JSON.parse(raw);
-    return s.paused === true && !s.active;
-  } catch {
-    return false;
-  }
+  const s = readTutorialState();
+  return !!s && s.paused === true && !s.active;
 }
 
 export default function TutorialRestartButton() {
@@ -40,14 +34,13 @@ export default function TutorialRestartButton() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Poll the paused flag so the label swaps to "Resume tour" when a tour was paused.
+  // Subscribe to the paused flag so the label swaps to "Resume tour" when a tour
+  // is paused — event-driven instead of an 800ms poll that ran forever.
   const [paused, setPaused] = useState(readPaused);
   useEffect(() => {
     const check = () => setPaused(readPaused());
     check();
-    const id = setInterval(check, 800);
-    window.addEventListener('storage', check);
-    return () => { clearInterval(id); window.removeEventListener('storage', check); };
+    return subscribeTutorialState(check);
   }, []);
 
   const label = paused
@@ -87,7 +80,7 @@ export default function TutorialRestartButton() {
         }
       }
       const fresh = { active: true, homeStepSeen: true, currentStep: 0, completedSteps: [] };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch {}
+      writeTutorialState(fresh);
       if (documentId) {
         navigate(`/DocumentView?id=${documentId}`);
       }
@@ -103,7 +96,7 @@ export default function TutorialRestartButton() {
     if (onCleanView) {
       const documentId = new URLSearchParams(location.search).get('id');
       const fresh = { active: true, homeStepSeen: true, currentStep: 0, completedSteps: [] };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch {}
+      writeTutorialState(fresh);
       if (documentId) {
         navigate(`/DocumentView?id=${documentId}`);
       }
@@ -119,9 +112,7 @@ export default function TutorialRestartButton() {
       currentStep: 0,
       completedSteps: [],
     };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-    } catch {}
+    writeTutorialState(fresh);
 
     // Trigger tutorial restart
     const entryPoint = onDoc ? 'document' : onGroup ? 'group' : 'home';

@@ -5,9 +5,9 @@ import { ArrowRight, ArrowLeft, LogIn } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
+import { readTutorialState, writeTutorialState, subscribeTutorialState } from "./tutorialStorage";
 
 const FIRST_VISIT_KEY = "consenz_first_visit_done";
-const TUTORIAL_STORAGE_KEY = "consenz_tutorial";
 
 const tourLabel = { he: "לסיור בפלטפורמה", ar: "جولة في المنصة", en: "Tour the Platform" };
 const resumeLabel = { he: "המשך סיור", ar: "استئناف الجولة", en: "Resume tour" };
@@ -17,28 +17,15 @@ const loginLabel = { he: "התחברות", ar: "تسجيل الدخول", en: "S
 // A completed tour is stored as { active: false, currentStep > 0 } — but a PAUSED
 // tour is also inactive, so it must be excluded here (it's resumable, not done).
 function readTutorialCompleted() {
-  if (typeof window === "undefined") return false;
-  try {
-    const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
-    if (!raw) return false;
-    const s = JSON.parse(raw);
-    return s.active === false && !s.paused && (s.currentStep ?? 0) > 0;
-  } catch {
-    return false;
-  }
+  const s = readTutorialState();
+  if (!s) return false;
+  return s.active === false && !s.paused && (s.currentStep ?? 0) > 0;
 }
 
 // A paused tour is stored as { active: false, paused: true } — resumable.
 function readTutorialPaused() {
-  if (typeof window === "undefined") return false;
-  try {
-    const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
-    if (!raw) return false;
-    const s = JSON.parse(raw);
-    return s.paused === true && !s.active;
-  } catch {
-    return false;
-  }
+  const s = readTutorialState();
+  return !!s && s.paused === true && !s.active;
 }
 
 /**
@@ -82,12 +69,9 @@ export default function GlobalTourButton({ user }) {
       setTourPaused(readTutorialPaused());
     };
     check();
-    const id = setInterval(check, 1000);
-    window.addEventListener("storage", check);
-    return () => {
-      clearInterval(id);
-      window.removeEventListener("storage", check);
-    };
+    // Event-driven instead of a 1s poll: the tour state is written by this app
+    // (or another tab), and both announce the change.
+    return subscribeTutorialState(check);
   }, []);
 
   if (isHomePage) return null;
@@ -155,7 +139,7 @@ export default function GlobalTourButton({ user }) {
     try {
       localStorage.setItem(FIRST_VISIT_KEY, "true");
       const fresh = { active: true, homeStepSeen: false, currentStep: 0, completedSteps: [] };
-      localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify(fresh));
+      writeTutorialState(fresh);
     } catch {}
     setIsFirstVisit(false);
     // Choose the entry point based on the current page so the tour starts correctly.

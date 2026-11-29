@@ -102,7 +102,9 @@ export default function Profile() {
     // so loading a lifetime of transactions just to render a list is wasted
     // payload and memory for long-standing users.
     queryFn: () => base44.entities.PointsTransaction.filter({ userId: user.id }, '-created_date', 200),
-    enabled: !!user?.id,
+    // Loaded only once the history panel is opened — every profile view used to
+    // download 200 transaction records that stayed collapsed behind a toggle.
+    enabled: showPointsHistory && !!user?.id,
     initialData: [],
     staleTime: 60 * 1000
   });

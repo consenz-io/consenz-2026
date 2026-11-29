@@ -3,8 +3,7 @@ import { Button } from '@/components/ui/button';
 import { tTutorial } from './tutorialSteps';
 import { useLanguage } from '@/components/LanguageContext';
 import { PartyPopper } from 'lucide-react';
-
-const STORAGE_KEY = 'consenz_tutorial';
+import { readTutorialState, writeTutorialState } from './tutorialStorage';
 
 export default function TutorialClosingScreen({ step, onDone, isRTL }) {
   const { language } = useLanguage();
@@ -13,11 +12,7 @@ export default function TutorialClosingScreen({ step, onDone, isRTL }) {
   const cta = tTutorial(step.cta, language);
 
   const handleDone = () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const saved = raw ? JSON.parse(raw) : {};
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, active: false }));
-    } catch {}
+    writeTutorialState({ ...(readTutorialState() || {}), active: false });
     onDone();
   };
 

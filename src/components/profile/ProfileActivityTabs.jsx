@@ -115,7 +115,7 @@ function TabContent({ isLoading, items, renderItem, emptyLabels, language }) {
   return <div className="space-y-3">{items.map(renderItem)}</div>;
 }
 
-export default function ProfileActivityTabs({
+function ProfileActivityTabs({
   userSuggestions = [],
   userComments = [],
   acceptedSuggestions = [],
@@ -174,3 +174,8 @@ export default function ProfileActivityTabs({
     </Tabs>
   );
 }
+
+// Memoized: the profile page re-renders on every keystroke while the user edits
+// their name, bio or links. All props here are stable references, so this keeps
+// the two activity lists (up to 50 cards each) out of that render path.
+export default React.memo(ProfileActivityTabs);
