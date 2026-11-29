@@ -101,11 +101,18 @@ function mergeParts(parts) {
         .map(section => ({ content: section.content.trim() }));
       if (!title || !sections.length) continue;
       const previous = topics[topics.length - 1];
-      if (previous && normalizeTitle(previous.title) === normalizeTitle(title)) {
-        previous.sections.push(...sections);
-      } else {
-        topics.push({ title, sections });
-      }
+      const target = previous && normalizeTitle(previous.title) === normalizeTitle(title) ? previous : null;
+      // A page read by two overlapping parts must not appear twice.
+      const seen = new Set((target ? target.sections : []).map(section => normalizeTitle(section.content)));
+      const fresh = sections.filter(section => {
+        const key = normalizeTitle(section.content);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (!fresh.length) continue;
+      if (target) target.sections.push(...fresh);
+      else topics.push({ title, sections: fresh });
     }
   }
   return topics;
@@ -152,6 +159,10 @@ async function planDocument(base44, source) {
     title: typeof plan?.title === 'string' ? plan.title : '',
     totalPages: Number.isFinite(pages) && pages > 0 ? pages : 0,
     topics: Array.isArray(plan?.topics) ? plan.topics.filter(topic => topic && typeof topic.title === 'string' && topic.title.trim()) : [],
+    tableOfContents: {
+      heading: typeof plan?.tableOfContents?.heading === 'string' ? plan.tableOfContents.heading.trim() : '',
+      entries: Array.isArray(plan?.tableOfContents?.entries) ? plan.tableOfContents.entries.filter(entry => typeof entry === 'string' && entry.trim()).map(entry => entry.trim()).slice(0, 40) : [],
+    },
   };
 }
 
@@ -174,21 +185,59 @@ function isGroundedIn(body, quote) {
   return hits / quoteWords.length >= 0.8;
 }
 
-async function describeDocument(base44, { title, topics }) {
+function escapeHtml(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// "1. Definitions .......... 2" becomes "1. Definitions", so a printed entry can
+// be compared with the headings that were really extracted.
+function contentsLabel(entry) {
+  const raw = String(entry || '');
+  const label = raw.replace(/[.·…]{2,}\s*\d+\s*$/, '').replace(/\s{2,}\d+\s*$/, '').trim();
+  return label || raw.trim();
+}
+
+// A contents list is only shown when its entries match headings that actually
+// exist in the document, so an unreadable file cannot produce a made-up one.
+function verifiedContents(tableOfContents, topics) {
+  const entries = Array.isArray(tableOfContents?.entries) ? tableOfContents.entries : [];
+  if (!entries.length) return null;
+  const titles = topics.map(topic => normalizeTitle(topic.title)).filter(title => title.length >= 3);
+  const kept = entries.filter(entry => {
+    const label = normalizeTitle(contentsLabel(entry));
+    if (label.length < 3) return false;
+    return titles.some(title => title === label || title.includes(label) || label.includes(title));
+  });
+  return kept.length * 2 >= entries.length ? { heading: tableOfContents.heading, entries: kept } : null;
+}
+
+// The document's own table of contents belongs to the description, not to the
+// clauses: it describes what the document contains instead of being part of it.
+function contentsBlock(tableOfContents) {
+  const entries = Array.isArray(tableOfContents?.entries) ? tableOfContents.entries.filter(Boolean) : [];
+  if (!entries.length) return '';
+  const heading = tableOfContents?.heading ? `<p><strong>${escapeHtml(tableOfContents.heading)}</strong></p>` : '';
+  return `${heading}<ul>${entries.map(entry => `<li>${escapeHtml(contentsLabel(entry))}</li>`).join('')}</ul>`;
+}
+
+async function describeDocument(base44, { title, topics, tableOfContents }) {
   const body = topics
     .flatMap(topic => topic.sections.map(section => section.content))
     .join('\n\n')
     .slice(0, 6000);
-  if (!body.trim()) return '';
+  const toc = verifiedContents(tableOfContents, topics);
+  const contents = contentsBlock(toc);
+  if (!body.trim()) return contents;
 
   const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt: buildDescriptionPrompt({ title, body }),
+    prompt: buildDescriptionPrompt({ title, body, tableOfContents: toc }),
     response_json_schema: DESCRIPTION_SCHEMA,
   });
   const description = typeof result?.description === 'string' ? result.description.trim() : '';
   const quote = typeof result?.sourceQuote === 'string' ? result.sourceQuote.trim() : '';
-  if (!description) return '';
-  return isGroundedIn(body, quote) ? description : '';
+  const grounding = [body, (toc?.entries || []).join('\n')].join('\n');
+  const grounded = description && isGroundedIn(grounding, quote) ? description : '';
+  return `${grounded}${contents}`;
 }
 
 async function extractPart(base44, { fileUrl, sourceText, plan, from, to }) {
@@ -319,13 +368,15 @@ export default async function(req) {
       if (!topics.length) {
         return Response.json({ error: 'No readable text was found in the file.' }, { status: 422 });
       }
-      const description = await describeDocument(base44, { title: plan.title, topics });
+      const description = await describeDocument(base44, { title: plan.title, topics, tableOfContents: plan.tableOfContents });
       const structure = { title: plan.title, description, topics };
       const completeness = await checkExtractionCompleteness(base44, { sourceText: text }, structure);
       return Response.json({ ...structure, completeness });
     }
 
-    const plan = await planDocument(base44, { fileUrl: analysisUrl });
+    // The plan must read the file itself. A private upload has no public URL, so
+    // it is signed here like every other step that inspects the document.
+    const plan = await planDocument(base44, { fileUrl: await sign() });
     // An unreadable page count still yields a first pass over the opening pages:
     // the audit then reports the pages that are missing instead of failing flat.
     if (!plan.totalPages) plan.totalPages = PAGES_PER_CHUNK;
@@ -336,17 +387,20 @@ export default async function(req) {
 
     // The plan can undercount the pages. The audit reads the whole file, so one
     // corrective pass fills the gap instead of returning a partial document.
-    let completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description: '', topics });
+    // The description is built first because it carries the table of contents:
+    // the audit then finds front matter in its place instead of reporting it missing.
+    let description = await describeDocument(base44, { title: plan.title, topics, tableOfContents: plan.tableOfContents });
+    let completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description, topics });
     if (completeness.totalPages > plan.totalPages && plan.totalPages < MAX_PAGES) {
       const extended = { ...plan, totalPages: Math.min(completeness.totalPages, MAX_PAGES) };
       const remaining = mergeParts(await extractPdf(base44, sign, extended, plan.totalPages + 1));
       if (remaining.length) {
         topics = mergeParts([{ topics }, { topics: remaining }]);
-        completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description: '', topics });
+        description = await describeDocument(base44, { title: plan.title, topics, tableOfContents: plan.tableOfContents });
+        completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description, topics });
       }
     }
 
-    const description = await describeDocument(base44, { title: plan.title, topics });
     const structure = { title: plan.title, description, topics };
     return Response.json({ ...structure, completeness });
   } catch (error) {
