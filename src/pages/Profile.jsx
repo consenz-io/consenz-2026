@@ -21,6 +21,7 @@ import ProfileActivityTabs from "@/components/profile/ProfileActivityTabs";
 import EmailPreferences from "@/components/profile/EmailPreferences";
 import DeleteAccountCard from "@/components/profile/DeleteAccountCard";
 import PointsHistoryList from "@/components/profile/PointsHistoryList";
+import PointsTransferCard from "@/components/profile/PointsTransferCard";
 import { userProfileCache } from "@/components/utils/cache";
 
 export default function Profile() {
@@ -618,6 +619,13 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {!isOwnProfile && currentUser && user?.id &&
+        <PointsTransferCard
+          recipient={{ id: user.id, name: user.full_name }}
+          currentUser={currentUser} />
+
+        }
 
         <Card className="bg-white overflow-hidden w-full max-w-full">
           <CardHeader className="p-3 md:p-6">

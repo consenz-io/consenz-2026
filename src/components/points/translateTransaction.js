@@ -42,6 +42,21 @@ export const translateTransactionDescription = (transaction, language) => {
   if (action === 'comment_like_removed') {
     return language === 'he' ? 'בוטל לייק על תגובה' : language === 'ar' ? 'تم إلغاء إعجاب على تعليق' : 'Comment like removed';
   }
+  if (action === 'points_transferred_out') {
+    const name = transaction?.counterpartyName || '';
+    return language === 'he' ? `העברת נקודות אל ${name}` : language === 'ar' ? `تحويل نقاط إلى ${name}` : `Points transferred to ${name}`;
+  }
+  if (action === 'points_transferred_in') {
+    const name = transaction?.counterpartyName || '';
+    return language === 'he' ? `קיבלת נקודות מ־${name}` : language === 'ar' ? `نقاط مستلمة من ${name}` : `Points received from ${name}`;
+  }
+  if (action === 'admin_points_granted') {
+    const name = transaction?.counterpartyName || '';
+    const doc = transaction?.documentTitle;
+    if (language === 'he') return doc ? `מענק נקודות מאת ${name} · ${doc}` : `מענק נקודות מאת ${name}`;
+    if (language === 'ar') return doc ? `منح نقاط من ${name} · ${doc}` : `منح نقاط من ${name}`;
+    return doc ? `Points granted by ${name} · ${doc}` : `Points granted by ${name}`;
+  }
 
   // Fallback: pattern matching on stored description text (for legacy records without action field)
   const d = description;

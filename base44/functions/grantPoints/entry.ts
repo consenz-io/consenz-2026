@@ -1,0 +1,81 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { addPointsAtomic, resolveDisplayName, isRecordId } from '../../shared/pointsOperations.ts';
+
+// Grants points to another user, without a limit, on behalf of a document
+// admin. The points land in the recipient's single personal balance.
+//
+// AUTH: the caller must be an admin of at least one document (DocumentAdmin).
+// The document that carries the admin rights is recorded on the transaction.
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const recipientUserId = body?.recipientUserId;
+    const amount = Math.floor(Number(body?.amount));
+    const requestId = typeof body?.requestId === 'string' ? body.requestId.slice(0, 64) : '';
+
+    if (!isRecordId(recipientUserId)) {
+      return Response.json({ error: 'INVALID_RECIPIENT' }, { status: 400 });
+    }
+    if (recipientUserId === user.id) {
+      return Response.json({ error: 'CANNOT_TRANSFER_TO_SELF' }, { status: 400 });
+    }
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      return Response.json({ error: 'INVALID_AMOUNT' }, { status: 400 });
+    }
+
+    const sr = base44.asServiceRole;
+
+    // Admin rights come from the documents the caller administers, never from
+    // anything the client sends.
+    const adminRows = await sr.entities.DocumentAdmin.filter({ userId: user.id }, '-created_date', 1);
+    if (!adminRows[0]) {
+      return Response.json({ error: 'NOT_DOCUMENT_ADMIN' }, { status: 403 });
+    }
+    const documentId = adminRows[0].documentId;
+
+    if (requestId) {
+      const existing = await sr.entities.PointsTransaction.filter({ requestId }, '-created_date', 1);
+      if (existing.length > 0) return Response.json({ success: true, duplicate: true });
+    }
+
+    const recipientUsers = await sr.entities.User.filter({ id: recipientUserId });
+    if (!recipientUsers[0]) {
+      return Response.json({ error: 'RECIPIENT_NOT_FOUND' }, { status: 404 });
+    }
+
+    const [granterName, document] = await Promise.all([
+      resolveDisplayName(sr, user.id),
+      sr.entities.Document.get(documentId).catch(() => null),
+    ]);
+
+    const result = await addPointsAtomic(
+      sr,
+      recipientUserId,
+      amount,
+      'admin_points_granted',
+      `Points granted by ${granterName}`,
+      documentId,
+      'document',
+      {
+        counterpartyUserId: user.id,
+        counterpartyName: granterName,
+        documentTitle: document?.title || '',
+        requestId: requestId || null,
+      }
+    );
+
+    if (result.error) {
+      return Response.json({ error: result.error }, { status: 400 });
+    }
+
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error('[grantPoints] Error:', error);
+    return Response.json({ error: 'INTERNAL_ERROR' }, { status: 500 });
+  }
+}

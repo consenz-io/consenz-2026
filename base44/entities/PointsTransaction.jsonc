@@ -4,7 +4,7 @@
   "properties": {
     "userId": {
       "type": "string",
-      "description": "User ID who performed the action"
+      "description": "User ID whose balance changed"
     },
     "amount": {
       "type": "number",
@@ -20,7 +20,10 @@
         "vote_influenced_acceptance",
         "vote_influenced_rejection",
         "comment_like_received",
-        "comment_like_removed"
+        "comment_like_removed",
+        "points_transferred_out",
+        "points_transferred_in",
+        "admin_points_granted"
       ],
       "description": "Type of action"
     },
@@ -30,7 +33,7 @@
     },
     "relatedEntityId": {
       "type": "string",
-      "description": "Related entity ID (suggestion, vote, comment, etc.)"
+      "description": "Related entity ID (suggestion, vote, comment, document, etc.)"
     },
     "relatedEntityType": {
       "type": "string",
@@ -45,6 +48,22 @@
     "actionUrl": {
       "type": "string",
       "description": "URL to navigate to when clicking the transaction (e.g. to the comment that received a like)"
+    },
+    "counterpartyUserId": {
+      "type": "string",
+      "description": "User ID on the other side of a points transfer, or the document admin who granted the points"
+    },
+    "counterpartyName": {
+      "type": "string",
+      "description": "Display name of the other side at the time of the action"
+    },
+    "documentTitle": {
+      "type": "string",
+      "description": "Title of the document whose admin granted the points"
+    },
+    "requestId": {
+      "type": "string",
+      "description": "Client-generated idempotency key so a retried transfer is never applied twice"
     }
   },
   "required": [

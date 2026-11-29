@@ -92,7 +92,8 @@ export async function addPointsAtomic(
   action,
   description,
   relatedEntityId,
-  relatedEntityType
+  relatedEntityType,
+  extra = {}
 ) {
   if (amount <= 0) return { success: true };
 
@@ -116,9 +117,43 @@ export async function addPointsAtomic(
         description,
         relatedEntityId: relatedEntityId || null,
         relatedEntityType: relatedEntityType || null,
+        ...extra,
       }),
     ]);
 
     return { success: true };
   });
+}
+
+/**
+ * Take the per-user lock for several users at once, always in the same
+ * (sorted) order so two opposite transfers between the same pair can never
+ * deadlock. Used for moves that touch two balances at the same time.
+ */
+export function withUsersLock(userIds, fn) {
+  const ordered = Array.from(new Set((userIds || []).filter(Boolean))).sort();
+  const acquire = (index) =>
+    index >= ordered.length ? fn() : withUserLock(ordered[index], () => acquire(index + 1));
+  return acquire(0);
+}
+
+/**
+ * A record id the database will accept. Filtering by a malformed id makes the
+ * SDK throw, so ids arriving from a client are checked before any query.
+ */
+export function isRecordId(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(value);
+}
+
+/**
+ * Canonical display name for a user: the name chosen in UserPublicProfile,
+ * falling back to the account's full_name. Used to stamp a readable
+ * counterparty name on transfer and grant records.
+ */
+export async function resolveDisplayName(serviceBase44, userId) {
+  if (!userId) return "";
+  const profiles = await serviceBase44.entities.UserPublicProfile.filter({ userId });
+  if (profiles[0]?.fullName) return profiles[0].fullName;
+  const users = await serviceBase44.entities.User.filter({ id: userId });
+  return users[0]?.full_name || "";
 }

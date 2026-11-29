@@ -16,6 +16,9 @@ const actionLabels = {
   vote_influenced_rejection: { he: 'הצבעה השפיעה על דחייה', ar: 'أثر التصويت على الرفض', en: 'Vote influenced rejection' },
   comment_like_received: { he: 'קיבלת לייק על תגובה', ar: 'حصلت على إعجاب على تعليق', en: 'Comment like received' },
   comment_like_removed: { he: 'בוטל לייק על תגובה', ar: 'تم إلغاء إعجاب على تعليق', en: 'Comment like removed' },
+  points_transferred_out: { he: 'העברת נקודות', ar: 'تحويل نقاط', en: 'Points transferred' },
+  points_transferred_in: { he: 'קיבלת נקודות', ar: 'نقاط مستلمة', en: 'Points received' },
+  admin_points_granted: { he: 'מענק נקודות', ar: 'منح نقاط', en: 'Points granted' },
 };
 
 export default function PointsHistoryList({ transactions = [], truncated = false }) {
