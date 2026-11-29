@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import checkExtractionCompleteness from '../../shared/checkExtractionCompleteness.ts';
 import { isWordFile, extractWordText } from '../../shared/wordDocumentText.ts';
-import { buildPlanPrompt, buildSectionPrompt, PLAN_SCHEMA, SECTIONS_SCHEMA } from '../../shared/extractionPrompts.ts';
+import { buildPlanPrompt, buildSectionPrompt, buildDescriptionPrompt, PLAN_SCHEMA, SECTIONS_SCHEMA, DESCRIPTION_SCHEMA } from '../../shared/extractionPrompts.ts';
 
 // The document is extracted in bounded parts instead of one request per file:
 // one plan call finds the page count and the real headings, then each part is
@@ -131,12 +131,64 @@ async function planDocument(base44, source) {
   const payload = { prompt: buildPlanPrompt(source), response_json_schema: PLAN_SCHEMA };
   if (source.fileUrl) payload.file_urls = [source.fileUrl];
   const plan = await base44.asServiceRole.integrations.Core.InvokeLLM(payload);
+
+  // Models sometimes omit the page count. A focused second question recovers it
+  // far more reliably than guessing, because the chunking depends on it.
+  let pages = Math.round(Number(plan?.totalPages));
+  if ((!Number.isFinite(pages) || pages < 1) && source.fileUrl) {
+    const retry = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: 'How many physical pages does the attached document have? Count every page, including the last. Return only totalPages.',
+      file_urls: [source.fileUrl],
+      response_json_schema: {
+        type: 'object',
+        properties: { totalPages: { type: 'integer' } },
+        required: ['totalPages'],
+      },
+    });
+    pages = Math.round(Number(retry?.totalPages));
+  }
+
   return {
     title: typeof plan?.title === 'string' ? plan.title : '',
-    description: typeof plan?.description === 'string' ? plan.description : '',
-    totalPages: Number.isInteger(plan?.totalPages) && plan.totalPages > 0 ? plan.totalPages : 1,
+    totalPages: Number.isFinite(pages) && pages > 0 ? pages : 0,
     topics: Array.isArray(plan?.topics) ? plan.topics.filter(topic => topic && typeof topic.title === 'string' && topic.title.trim()) : [],
   };
+}
+
+function words(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(word => word.length > 2);
+}
+
+// The description must rest on a sentence that really exists in the extracted
+// body, so a plausible-sounding background that the document never mentions is
+// dropped instead of being shown to readers.
+function isGroundedIn(body, quote) {
+  const quoteWords = words(quote);
+  if (quoteWords.length < 4) return false;
+  const bodyWords = new Set(words(body));
+  const hits = quoteWords.filter(word => bodyWords.has(word)).length;
+  return hits / quoteWords.length >= 0.8;
+}
+
+async function describeDocument(base44, { title, topics }) {
+  const body = topics
+    .flatMap(topic => topic.sections.map(section => section.content))
+    .join('\n\n')
+    .slice(0, 6000);
+  if (!body.trim()) return '';
+
+  const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+    prompt: buildDescriptionPrompt({ title, body }),
+    response_json_schema: DESCRIPTION_SCHEMA,
+  });
+  const description = typeof result?.description === 'string' ? result.description.trim() : '';
+  const quote = typeof result?.sourceQuote === 'string' ? result.sourceQuote.trim() : '';
+  if (!description) return '';
+  return isGroundedIn(body, quote) ? description : '';
 }
 
 async function extractPart(base44, { fileUrl, sourceText, plan, from, to }) {
@@ -148,15 +200,14 @@ async function extractPart(base44, { fileUrl, sourceText, plan, from, to }) {
   const part = await base44.asServiceRole.integrations.Core.InvokeLLM(payload);
   return {
     topics: Array.isArray(part?.topics) ? part.topics : [],
-    lastPageSeen: Number.isInteger(part?.lastPageSeen) ? part.lastPageSeen : (to || 0),
-    hasMorePages: !!part?.hasMorePages,
+    lastPageSeen: Number.isFinite(Number(part?.lastPageSeen)) ? Math.round(Number(part.lastPageSeen)) : (to || 0),
   };
 }
 
-async function extractPdf(base44, sign, plan) {
+async function extractPdf(base44, sign, plan, startPage = 1) {
   const parts = [];
   let limit = Math.min(Math.max(plan.totalPages, 1), MAX_PAGES);
-  let nextPage = 1;
+  let nextPage = startPage;
   let waves = 0;
 
   while (waves < MAX_WAVES && nextPage <= limit) {
@@ -179,12 +230,13 @@ async function extractPdf(base44, sign, plan) {
     }));
     parts.push(...wave);
 
+    // The plan's page count is authoritative. Only a concrete page number the
+    // model actually transcribed beyond it extends the run, never a guess, so
+    // pages that do not exist are never requested and duplicated.
     const lastSeen = Math.max(...wave.map(part => part.lastPageSeen || 0));
     const lastRange = ranges[ranges.length - 1];
-    nextPage = Math.max(lastSeen, lastRange.to) + 1;
-    if (wave[wave.length - 1].hasMorePages) {
-      limit = Math.min(Math.max(limit, nextPage + CHUNKS_PER_WAVE * PAGES_PER_CHUNK), MAX_PAGES);
-    }
+    if (lastSeen > limit) limit = Math.min(lastSeen, MAX_PAGES);
+    nextPage = lastRange.to + 1;
     waves++;
   }
 
@@ -264,21 +316,38 @@ export default async function(req) {
 
       const plan = await planDocument(base44, { sourceText: text });
       const topics = mergeParts(await extractText(base44, text, plan));
-      if (!topics.length && !plan.description.trim()) {
+      if (!topics.length) {
         return Response.json({ error: 'No readable text was found in the file.' }, { status: 422 });
       }
-      const structure = { title: plan.title, description: plan.description, topics };
+      const description = await describeDocument(base44, { title: plan.title, topics });
+      const structure = { title: plan.title, description, topics };
       const completeness = await checkExtractionCompleteness(base44, { sourceText: text }, structure);
       return Response.json({ ...structure, completeness });
     }
 
     const plan = await planDocument(base44, { fileUrl: analysisUrl });
-    const topics = mergeParts(await extractPdf(base44, sign, plan));
-    if (!topics.length && !plan.description.trim()) {
+    // An unreadable page count still yields a first pass over the opening pages:
+    // the audit then reports the pages that are missing instead of failing flat.
+    if (!plan.totalPages) plan.totalPages = PAGES_PER_CHUNK;
+    let topics = mergeParts(await extractPdf(base44, sign, plan));
+    if (!topics.length) {
       return Response.json({ error: 'No readable text was found in the file.' }, { status: 422 });
     }
-    const structure = { title: plan.title, description: plan.description, topics };
-    const completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, structure);
+
+    // The plan can undercount the pages. The audit reads the whole file, so one
+    // corrective pass fills the gap instead of returning a partial document.
+    let completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description: '', topics });
+    if (completeness.totalPages > plan.totalPages && plan.totalPages < MAX_PAGES) {
+      const extended = { ...plan, totalPages: Math.min(completeness.totalPages, MAX_PAGES) };
+      const remaining = mergeParts(await extractPdf(base44, sign, extended, plan.totalPages + 1));
+      if (remaining.length) {
+        topics = mergeParts([{ topics }, { topics: remaining }]);
+        completeness = await checkExtractionCompleteness(base44, { fileUrl: await sign() }, { title: plan.title, description: '', topics });
+      }
+    }
+
+    const description = await describeDocument(base44, { title: plan.title, topics });
+    const structure = { title: plan.title, description, topics };
     return Response.json({ ...structure, completeness });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
