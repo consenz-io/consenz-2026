@@ -61,7 +61,7 @@ export default function HeroSection() {
           <span className="text-2xl md:text-6xl font-bold text-slate-900 tracking-tight">consenz</span>
         </div>
       </div>
-      <div className="relative max-w-7xl md:py-32 py-20 px-5">
+      <div className="relative max-w-7xl md:py-24 py-14 px-5">
         <div className="text-center space-y-3 md:space-y-6">
           <Badge className="bg-blue-100 text-blue-700 border-blue-200 px-4 py-2">
             <TranslatablePlatformText tKey="democraticCollaboration" />
@@ -73,10 +73,10 @@ export default function HeroSection() {
               {t('draftTogetherTitle')}
             </span>
           </h1>
-          <div className="max-w-3xl mx-auto py-1 md:py-3 px-2 md:px-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3">
+          <div className="max-w-4xl mx-auto py-1 md:py-2 px-2 md:px-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2 md:gap-3">
               {(features[language] || features.en).map((feature, idx) =>
-              <div key={idx} className="flex flex-col bg-white/85 border border-slate-200 rounded-xl p-3 md:p-3.5 shadow-sm hover:shadow-md transition-shadow text-start">
+              <div key={idx} className="flex flex-col h-full bg-white/85 border border-slate-200 rounded-xl p-3 md:p-4 shadow-sm hover:shadow-md transition-shadow text-start">
                 <div className="flex items-start gap-2 sm:gap-3">
                   <div className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white">
                     <feature.icon className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
@@ -97,7 +97,7 @@ export default function HeroSection() {
                 }
                 <button
                   onClick={() => setExpandedCard(expandedCard === idx ? null : idx)}
-                  className="self-start text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors mt-1.5"
+                  className="self-start text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors mt-auto pt-2"
                   aria-expanded={expandedCard === idx}>
                   {expandedCard === idx ? (lessLabel[language] || lessLabel.en) : (moreLabel[language] || moreLabel.en)}
                 </button>
