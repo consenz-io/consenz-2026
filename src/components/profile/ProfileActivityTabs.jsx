@@ -48,7 +48,7 @@ function SuggestionCard({ suggestion, isRTL, t, language }) {
               {formatLocalDate(suggestion.created_date, 'DD/MM/YYYY')}
             </span>
           </div>
-          <p className="text-sm font-semibold text-slate-900 mb-1 truncate">{documentTitle}</p>
+          <p className="text-sm font-semibold text-slate-900 mb-1 truncate font-display">{documentTitle}</p>
           {previewLine && (
             <p className="text-xs text-slate-600 line-clamp-1 mb-1">{previewLine}</p>
           )}

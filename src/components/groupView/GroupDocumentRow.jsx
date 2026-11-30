@@ -39,7 +39,7 @@ export default function GroupDocumentRow({ doc, unvotedCount, participantCount }
           entityType="Document"
           documentId={doc.id}
           fieldName="title"
-          renderContent={(text) => <h3 className="font-semibold text-slate-900 font-document">{text}</h3>}
+          renderContent={(text) => <h3 className="font-normal text-slate-900 font-display leading-tight">{text}</h3>}
         />
         {doc.description && (
           <TranslatableContent

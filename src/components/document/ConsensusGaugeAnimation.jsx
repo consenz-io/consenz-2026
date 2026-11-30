@@ -66,7 +66,7 @@ const ConsensusGaugeAnimationInner = function ConsensusGaugeAnimation({ value, d
         <span className="text-sm font-bold text-indigo-700">{label}</span>
       </div>
       {documentTitle && (
-        <p className="text-xs text-slate-500 mb-1 text-center max-w-md truncate px-4">"{documentTitle}"</p>
+        <p className="text-xs text-slate-500 mb-1 text-center max-w-md truncate px-4 font-display">"{documentTitle}"</p>
       )}
       <svg width="220" height="125" viewBox="0 0 220 125" className="max-w-full overflow-visible">
         <defs>

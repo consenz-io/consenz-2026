@@ -74,7 +74,7 @@ export default function InviteDocumentView({ id, user, authLoading, language }) 
           {labels.badge}
         </Badge>
 
-        <h1 className="text-xl md:text-2xl font-bold text-slate-900 leading-snug">{document.title}</h1>
+        <h1 className="text-xl md:text-2xl font-normal font-display text-slate-900 leading-snug">{document.title}</h1>
 
         {group?.name && (
           <p className="flex items-center gap-1.5 text-sm text-slate-500">

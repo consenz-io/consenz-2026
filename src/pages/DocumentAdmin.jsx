@@ -403,7 +403,7 @@ export default function DocumentAdmin() {
         </div>
         
         {document &&
-        <p className={`text-slate-600 ${isRTL ? 'text-right' : ''}`}>{document.title}</p>
+        <p className={`text-slate-600 font-display ${isRTL ? 'text-right' : ''}`}>{document.title}</p>
         }
 
         {error &&

@@ -114,7 +114,7 @@ export default function RejectedSuggestions() {
               {language === 'he' ? 'הצעות שנדחו' : language === 'ar' ? 'المقترحات المرفوضة' : 'Rejected Suggestions'}
             </h1>
             {document && (
-              <p className="text-slate-600 mt-1">{document.title}</p>
+              <p className="text-slate-600 mt-1 font-display">{document.title}</p>
             )}
           </div>
         </div>

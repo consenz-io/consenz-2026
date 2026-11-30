@@ -548,7 +548,7 @@ export default function DocumentComments() {
               <h1 className="text-base md:text-lg font-bold text-slate-900 leading-tight">
                 {language === 'he' ? 'כל התגובות' : language === 'ar' ? 'جميع التعليقات' : 'All Comments'}
               </h1>
-              <p className="text-xs text-slate-500 truncate">{doc.title}</p>
+              <p className="text-xs text-slate-500 truncate font-display">{doc.title}</p>
             </div>
             {totalComments > 0 &&
             <Badge className="bg-green-100 text-green-700 border-0 font-medium flex-shrink-0">
