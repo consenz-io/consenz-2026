@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Mail, CheckCircle, AlertCircle, Link as LinkIcon, Copy } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { buildInviteUrl } from "@/components/share/shareLinks";
 
 export default function InviteMemberDialog({ groupId, groupName, isOpen, onClose }) {
   const { t, isRTL, language } = useLanguage();
@@ -87,9 +88,9 @@ export default function InviteMemberDialog({ groupId, groupName, isOpen, onClose
     },
   });
 
-  const inviteUrl = inviteToken 
-    ? `${window.location.origin}/?groupInvite=${inviteToken}`
-    : '';
+  // The link opens the public invitation page, which explains the group and
+  // then joins the visitor through the token once they are signed in.
+  const inviteUrl = inviteToken ? buildInviteUrl('group', groupId, inviteToken) : '';
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(inviteUrl);

@@ -17,6 +17,7 @@ import { useGroupViewData } from "@/components/groupView/useGroupViewData";
 import GroupDocumentRow from "@/components/groupView/GroupDocumentRow";
 import GroupMemberRow from "@/components/groupView/GroupMemberRow";
 import GroupAdminDashboard from "@/components/groupView/GroupAdminDashboard";
+import ShareButton from "@/components/share/ShareButton";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
 export default function GroupView() {
@@ -155,6 +156,13 @@ export default function GroupView() {
           </div>
           <div className="flex gap-2 flex-wrap">
 
+            {(isAdmin || isMember) && (
+              <ShareButton
+                kind="group"
+                id={groupId}
+                label={language === 'he' ? 'שיתוף הקבוצה' : language === 'ar' ? 'مشاركة المجموعة' : 'Share group'}
+              />
+            )}
             {isAdmin && (
               <Button variant="outline" onClick={() => setShowManageMembers(true)}>
                 <Settings className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />{language === 'he' ? 'ניהול' : language === 'ar' ? 'إدارة' : 'Manage'}

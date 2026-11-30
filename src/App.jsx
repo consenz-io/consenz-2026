@@ -17,6 +17,7 @@ import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import RejectedSuggestions from './pages/RejectedSuggestions';
+import Invite from './pages/Invite';
 import Messages from './pages/Messages';
 import TranslationReview from './pages/TranslationReview';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -67,6 +68,8 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<LanguageProvider><Register /></LanguageProvider>} />
       <Route path="/forgot-password" element={<LanguageProvider><ForgotPassword /></LanguageProvider>} />
       <Route path="/reset-password" element={<LanguageProvider><ResetPassword /></LanguageProvider>} />
+      {/* Public invitation page — visible to signed-out visitors */}
+      <Route path="/invite" element={<LanguageProvider><Invite /></LanguageProvider>} />
       {/* Public pages — viewable without login */}
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>

@@ -118,7 +118,8 @@ Deno.serve(async (req) => {
     // The client-supplied appUrl is ignored — an attacker could otherwise point
     // the "Join" button at a phishing page from the app's verified sender domain.
     const baseUrl = 'https://consenz.net';
-    const inviteUrl = `${baseUrl}?groupInvite=${token}`;
+    // Opens the public invitation page; the token joins the recipient once they sign in.
+    const inviteUrl = `${baseUrl}/invite?type=group&id=${groupId}&token=${token}`;
     // The invitation is written in the recipient's saved notification language,
     // not the sender's UI language. English is the app default.
     const lang = ['he', 'ar', 'en'].includes(recipientUser.preferredLanguage) ? recipientUser.preferredLanguage : 'en';

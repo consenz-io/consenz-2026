@@ -25,6 +25,9 @@ import CurrentVersionButton from "../components/document/CurrentVersionButton";
 import DocumentDiscussionButton from "../components/document/DocumentDiscussionButton";
 import CurrentVersionModal from "../components/document/CurrentVersionModal";
 import DocumentTranslateAllButton from "../components/document/DocumentTranslateAllButton";
+import ShareButton from "../components/share/ShareButton";
+import ProposalPublishedDialog from "../components/share/ProposalPublishedDialog";
+import { readTutorialState } from "../components/tutorial/tutorialStorage";
 import { pageNeedsTranslation } from "../components/document/translateHighlight";
 
 // Lazy load heavy modals
@@ -66,6 +69,8 @@ export default function DocumentView() {
   const [editingSuggestion, setEditingSuggestion] = useState(null);
   const [showSummaryDialog, setShowSummaryDialog] = useState(false);
   const [pendingConVoteSectionId, setPendingConVoteSectionId] = useState(null);
+  // Proposal just published — its share screen opens once it exists.
+  const [publishedProposalId, setPublishedProposalId] = useState(null);
 
   // Scroll position captured before opening the document-level discussion thread,
   // so we can restore it when the user closes the thread.
@@ -620,6 +625,7 @@ export default function DocumentView() {
                   }}
                 />
                 <div className="flex items-center gap-2 flex-wrap">
+                  <ShareButton kind="document" id={documentId} />
                   {canTranslatePage && (
                     <DocumentTranslateAllButton
                       document={document}
@@ -716,6 +722,11 @@ export default function DocumentView() {
                 }}
                 onSuggestionCreated={(suggestionId, sectionId, topicId) => {
                   setNewlyCreatedSuggestion({ suggestionId, sectionId, topicId });
+                  // Offer sharing only after a successful publish, and never
+                  // on top of a running tour.
+                  if (!readTutorialState()?.active) {
+                    setPublishedProposalId(suggestionId);
+                  }
                   if (pendingConVoteSectionId) {
                     conVoteAfterSuggestionMutation.mutate(pendingConVoteSectionId);
                     setPendingConVoteSectionId(null);
@@ -753,6 +764,14 @@ export default function DocumentView() {
               />
             )}
           </React.Suspense>
+
+          {/* Success screen after publishing — carries the proposal's share link */}
+          {publishedProposalId && (
+            <ProposalPublishedDialog
+              suggestionId={publishedProposalId}
+              onClose={() => setPublishedProposalId(null)}
+            />
+          )}
 
           {/* Floating suggestion navigation */}
           {showSuggestionNav && showScrollTop && (
