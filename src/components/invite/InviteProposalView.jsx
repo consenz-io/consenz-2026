@@ -13,7 +13,6 @@ import { buildDestinationPath } from '@/components/share/shareLinks';
 const LABELS = {
   he: {
     proposalIn: 'הצעה במסמך',
-    signIn: 'התחבר כדי להצביע',
     open: 'להצעה',
     proposedText: 'הטקסט המוצע',
     support: 'בעד',
@@ -23,7 +22,6 @@ const LABELS = {
   },
   ar: {
     proposalIn: 'اقتراح في المستند',
-    signIn: 'تسجيل الدخول للتصويت',
     open: 'فتح الاقتراح',
     proposedText: 'النص المقترح',
     support: 'مؤيد',
@@ -33,7 +31,6 @@ const LABELS = {
   },
   en: {
     proposalIn: 'Proposal in',
-    signIn: 'Sign in to vote',
     open: 'Open the proposal',
     proposedText: 'Proposed text',
     support: 'for',
@@ -127,7 +124,7 @@ export default function InviteProposalView({ id, user, authLoading, language }) 
           user={user}
           authLoading={authLoading}
           destination={buildDestinationPath('proposal', id)}
-          signInLabel={labels.signIn}
+          kind="proposal"
           openLabel={labels.open}
           language={language}
         />

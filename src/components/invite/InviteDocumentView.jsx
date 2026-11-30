@@ -14,19 +14,16 @@ const LABELS = {
   he: {
     badge: 'מסמך משותף',
     groupIn: 'בקבוצה',
-    signIn: 'התחבר כדי להשתתף',
     open: 'למסמך',
   },
   ar: {
     badge: 'مستند مشترك',
     groupIn: 'في مجموعة',
-    signIn: 'تسجيل الدخول للمشاركة',
     open: 'فتح المستند',
   },
   en: {
     badge: 'Shared document',
     groupIn: 'in group',
-    signIn: 'Sign in to take part',
     open: 'Open the document',
   },
 };
@@ -92,7 +89,7 @@ export default function InviteDocumentView({ id, user, authLoading, language }) 
           user={user}
           authLoading={authLoading}
           destination={buildDestinationPath('document', id)}
-          signInLabel={labels.signIn}
+          kind="document"
           openLabel={labels.open}
           language={language}
         />

@@ -12,7 +12,6 @@ import { buildDestinationPath } from '@/components/share/shareLinks';
 const LABELS = {
   he: {
     badge: 'הזמנה לקבוצה',
-    signIn: 'התחבר כדי להצטרף',
     join: 'הצטרף לקבוצה',
     open: 'לקבוצה',
     participants: 'משתתפים',
@@ -21,7 +20,6 @@ const LABELS = {
   },
   ar: {
     badge: 'دعوة إلى مجموعة',
-    signIn: 'تسجيل الدخول للانضمام',
     join: 'الانضمام إلى المجموعة',
     open: 'فتح المجموعة',
     participants: 'مشاركون',
@@ -30,7 +28,6 @@ const LABELS = {
   },
   en: {
     badge: 'Group invitation',
-    signIn: 'Sign in to join',
     join: 'Join the group',
     open: 'Open the group',
     participants: 'participants',
@@ -106,7 +103,7 @@ export default function InviteGroupView({ id, token, user, authLoading, language
           user={user}
           authLoading={authLoading}
           destination={buildDestinationPath('group', id, token)}
-          signInLabel={labels.signIn}
+          kind="group"
           openLabel={token ? labels.join : labels.open}
           language={language}
         />
