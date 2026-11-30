@@ -119,10 +119,10 @@ const translations = {
     collaborators: "Participants",
     
     // Home
-    democraticCollaboration: "Democratic Collaboration Platform",
+    democraticCollaboration: "Shared decisions, real influence",
     buildConsensus: "Build Consensus, Draft Together",
-    buildConsensusTitle: "Build Consensus",
-    draftTogetherTitle: "Draft Together",
+    buildConsensusTitle: "The decisions affect us all",
+    draftTogetherTitle: "Let's shape them together",
     platformDescription: "Collaborative platform for drafting policy documents, constitutions, and decisions through transparent voting and dynamic consensus algorithms.",
     getStarted: "Get Started",
     learnMore: "Learn More",
@@ -634,10 +634,10 @@ const translations = {
     collaborators: "משתתפים",
     
     // דף הבית
-    democraticCollaboration: "פלטפורמת שיתוף פעולה דמוקרטי",
+    democraticCollaboration: "החלטות משותפות, השפעה אמיתית",
     buildConsensus: "בנו קונצננזוס נסחו ביחד",
-    buildConsensusTitle: "הסכמות נבנות מלמטה למעלה",
-    draftTogetherTitle: "נסחו ביחד",
+    buildConsensusTitle: "ההחלטות נוגעות לכולנו",
+    draftTogetherTitle: "בואו לעצב אותן יחד",
     platformDescription: "פלטפורמה לשיתוף פעולה לניסוח מסמכי מדיניות, חוקות והחלטות באמצעות הצבעה שקופה ואלגוריתמי קונצנזוס דינמיים.",
     getStarted: "התחלה",
     learnMore: "למדו עוד",
@@ -1149,10 +1149,10 @@ const translations = {
     collaborators: "المشاركون",
     
     // الصفحة الرئيسية
-    democraticCollaboration: "منصة التعاون الديمقراطي",
+    democraticCollaboration: "قرارات مشتركة، تأثير حقيقي",
     buildConsensus: "بناء الإجماع، صياغة معًا",
-    buildConsensusTitle: "بناء الإجماع",
-    draftTogetherTitle: "صياغة معًا",
+    buildConsensusTitle: "القرارات تمسّنا جميعاً",
+    draftTogetherTitle: "لنصمّمها معاً",
     platformDescription: "منصة تعاونية لصياغة وثائق السياسة والدساتير والقرارات من خلال التصويت الشفاف وخوارزميات الإجماع الديناميكية.",
     getStarted: "ابدأ",
     learnMore: "تعلم المزيد",
