@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useHomeData } from "@/components/home/useHomeData";
 import HeroSection from "@/components/home/HeroSection";
+import AudienceSection from "@/components/home/AudienceSection";
 import GroupsSection from "@/components/home/GroupsSection";
 import RecentDocumentsSection from "@/components/home/RecentDocumentsSection";
 import AllContributorsModal from "@/components/home/AllContributorsModal";
@@ -25,6 +26,8 @@ export default function Home() {
         onContributorsClick={() => setShowContributorsModal(true)}
         contributorsCount={totalUniqueContributors}
       />
+
+      <AudienceSection />
 
       <GroupsSection
         groups={groups}
