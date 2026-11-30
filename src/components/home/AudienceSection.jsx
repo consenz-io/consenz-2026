@@ -42,9 +42,9 @@ const audiences = {
 };
 
 const labels = {
-  he: { heading: 'גם אצלכם החלטות מתקבלות יחד?', sub: 'Consenz הופכת דיון להחלטות משותפות, שקופות ומתועדות', cta: 'איך זה יכול לעזור לקבוצה שלנו?' },
-  ar: { heading: 'هل تُتخذ القرارات عندكم معاً أيضاً؟', sub: 'Consenz تحوّل النقاش إلى قرارات مشتركة وشفافة وموثّقة', cta: 'كيف يمكن أن يساعد مجموعتنا؟' },
-  en: { heading: 'Are decisions made together in your group too?', sub: 'Consenz turns discussion into shared, transparent, documented decisions', cta: 'How can this help our group?' },
+  he: { heading: 'למי Consenz מתאימה?', sub: 'אם מקבלים החלטות יחד — בקהילה, בעמותה, בקואופרטיב או ביוזמה — היא יכולה לעזור', cta: 'איך זה יכול לעזור לקבוצה שלנו?' },
+  ar: { heading: 'لمن تناسب Consenz؟', sub: 'إذا كنتم تتخذون قرارات معاً — في مجتمع أو جمعية أو مبادرة — فهي يمكن أن تساعدكم', cta: 'كيف يمكن أن يساعد مجموعتنا؟' },
+  en: { heading: 'Who is Consenz for?', sub: 'If you make decisions together — in a community, nonprofit, cooperative, or initiative — it can help', cta: 'How can this help our group?' },
 };
 
 export default function AudienceSection() {
