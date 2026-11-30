@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Users, Vote, Handshake } from "lucide-react";
+import { FileText, Users, Handshake, Trophy } from "lucide-react";
 import TourScrollButton from "@/components/tutorial/TourScrollButton";
 import { useLanguage } from "@/components/LanguageContext";
 import SingleLineHeroTitle from "@/components/home/SingleLineHeroTitle";
@@ -23,20 +23,20 @@ export default function HeroSection() {
     he: [
     { icon: FileText, title: 'מבית הספר ועד המדינה', subtitle: 'יש מסמכים שמשפיעים על חיינו: תקנון בית הספר, תקציב העירייה, תכנית מתאר, חוקים וחוקה', longDesc: 'המסמכים שקובעים איך מתנהלים חיינו נכתבים לרוב הרחק מאלה שהם נוגעים להם. ב-Consenz כל מי שמושפע ממסמך יכול להשפיע על הניסוח שלו, בכל רמה: מהקהילה המקומית ועד הרמה הארצית.' },
     { icon: Users, title: 'עריכה משותפת בקבוצה גדולה', subtitle: 'כאן תוכלו לערוך אותם יחד גם בקבוצות גדולות', longDesc: 'כל משתתף יכול להציע סעיף חדש, עריכה של סעיף קיים או מחיקה שלו. כל הצעה נפתחת לדיון ולהצבעה, וכל קול נספר. המסמך מתעדכן עם ההחלטות של המשתתפים, לא רק של מי שמנהל אותו.' },
-    { icon: Vote, title: 'כל הצעה עולה להצבעה', subtitle: 'הצבעה שקופה על כל שינוי', longDesc: 'כל משתתף רואה את ההצעות הפתוחות ומצביע בעד או נגד. ההצבעה גלויה, וכל אחד יכול לראות כמה תמיכה יש לכל הצעה לפני שהוא מחליט.' },
-    { icon: Handshake, title: 'מגיעים להסכמה', subtitle: 'המסמך מתעדכן רק כשנבנית תמיכה רחבה', longDesc: 'הצעה מתקבלת כשהפער בין בעד ונגד מגיע לרף הנדרש. הרף מתעדכן לפי רמת ההסכמה שנבנתה במסמך, כך שהכללים מתפתחים עם הקהילה ומעודדים ניסוחים שמגייסים תמיכה רחבה.' }],
+    { icon: Handshake, title: 'מגיעים להסכמה', subtitle: 'המסמך מתעדכן רק כשנבנית תמיכה רחבה', longDesc: 'הצעה מתקבלת כשהפער בין בעד ונגד מגיע לרף הנדרש. הרף מתעדכן לפי רמת ההסכמה שנבנתה במסמך, כך שהכללים מתפתחים עם הקהילה ומעודדים ניסוחים שמגייסים תמיכה רחבה.' },
+    { icon: Trophy, title: 'ניקוד שמעודד השתתפות', subtitle: 'מצביעים וצוברים ניקוד, ומשתמשים בו כדי להציע שינויים', longDesc: 'כל הצבעה מזכה בניקוד, והניקוד משמש להגשת הצעות. הצעות שמתקבלות מזכות בניקוד את מי שיזם אותן, ומי שמייצר רעש שמקשה על ההתקדמות מקבל פחות מקום. כך נשמר האיזון בין חופש הביטוי לבין מסמך שמתקדם להסכמה.' }],
 
     ar: [
     { icon: FileText, title: 'من المدرسة إلى الدولة', subtitle: 'هناك وثائق تؤثر في حياتنا: نظام المدرسة، ميزانية البلدية، المخطط الهيكلي، والقوانين', longDesc: 'الوثائق التي تحدد كيف تسير حياتنا تُكتب غالباً بعيداً عن من تمسّهم. في Consenz كل من تتأثر حياته بوثيقة يمكنه التأثير في صياغتها، على كل المستويات: من المجتمع المحلي حتى المستوى الوطني.' },
     { icon: Users, title: 'تحرير مشترك في مجموعة كبيرة', subtitle: 'هنا يمكنكم تحريرها معاً حتى في المجموعات الكبيرة', longDesc: 'يمكن لكل مشارك أن يقترح بنداً جديداً أو تعديل بند قائم أو حذفه. كل اقتراح يُفتح للنقاش والتصويت، ويُحسب كل صوت. وتتحدّث الوثيقة بقرارات المشاركين، لا بقرار من يديرها فقط.' },
-    { icon: Vote, title: 'كل اقتراح يُطرح للتصويت', subtitle: 'تصويت شفاف على كل تغيير', longDesc: 'يرى كل مشارك الاقتراحات المفتوحة ويصوّت مؤيداً أو معارضاً. التصويت مكشوف، ويمكن لكل واحد أن يرى حجم التأييد لكل اقتراح قبل أن يقرر.' },
-    { icon: Handshake, title: 'نصل إلى توافق', subtitle: 'لا تتحدّث الوثيقة إلا عندما يُبنى تأييد واسع', longDesc: 'يُقبل الاقتراح عندما يبلغ الفارق بين المؤيدين والمعارضين العتبة المطلوبة. وتُحدَّث العتبة وفق مستوى التوافق الذي بُني في الوثيقة، فتتطور القواعد مع المجتمع وتشجع على صياغات تحظى بتأييد واسع.' }],
+    { icon: Handshake, title: 'نصل إلى توافق', subtitle: 'لا تتحدّث الوثيقة إلا عندما يُبنى تأييد واسع', longDesc: 'يُقبل الاقتراح عندما يبلغ الفارق بين المؤيدين والمعارضين العتبة المطلوبة. وتُحدَّث العتبة وفق مستوى التوافق الذي بُني في الوثيقة، فتتطور القواعد مع المجتمع وتشجع على صياغات تحظى بتأييد واسع.' },
+    { icon: Trophy, title: 'نقاط تشجع المشاركة', subtitle: 'صوّت واجمع النقاط، واستخدمها لتقديم الاقتراحات', longDesc: 'كل تصويت يمنح نقاطاً، والنقاط تُستخدم لتقديم الاقتراحات. الاقتراحات التي تُقبل تمنح نقاطاً لمن قدّمها، ومن يُحدث ضجيجاً يعيق التقدم يحصل على مساحة أقل. وهكذا يبقى التوازن بين حرية التعبير ووثيقة تتقدم نحو التوافق.' }],
 
     en: [
     { icon: FileText, title: 'From the school to the nation', subtitle: 'Some documents shape our lives: school bylaws, the municipal budget, a zoning plan, laws and a constitution', longDesc: 'The documents that decide how our lives are run are usually written far from the people they affect. On Consenz, everyone affected by a document can shape its wording, at every level: from the local community to the national one.' },
     { icon: Users, title: 'Editing together in a large group', subtitle: 'Here you can edit them together, even in large groups', longDesc: 'Every participant can propose a new clause, an edit to an existing one, or a deletion. Each proposal opens for discussion and voting, and every vote counts. The document updates with the decisions of its participants, not only whoever manages it.' },
-    { icon: Vote, title: 'Every proposal goes to a vote', subtitle: 'A transparent vote on every change', longDesc: 'Every participant sees the open proposals and votes for or against. Voting is open, and each person can see how much support a proposal has before deciding.' },
-    { icon: Handshake, title: 'Reaching agreement', subtitle: 'The document updates only when broad support is built', longDesc: 'A proposal is accepted when the gap between votes for and against reaches the required threshold. That threshold updates with the level of agreement the document has built, so the rules evolve with the community and reward wording that earns broad support.' }]
+    { icon: Handshake, title: 'Reaching agreement', subtitle: 'The document updates only when broad support is built', longDesc: 'A proposal is accepted when the gap between votes for and against reaches the required threshold. That threshold updates with the level of agreement the document has built, so the rules evolve with the community and reward wording that earns broad support.' },
+    { icon: Trophy, title: 'Points that encourage taking part', subtitle: 'Vote to earn points, and spend them to propose changes', longDesc: 'Every vote earns points, and points are what you spend to submit proposals. Proposals that are accepted earn points for the people who made them, and those who create noise that slows progress get less room. That keeps the balance between freedom of expression and a document that moves toward agreement.' }]
 
   };
 
