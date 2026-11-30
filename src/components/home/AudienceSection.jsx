@@ -1,8 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
-import { Button } from "@/components/ui/button";
-import { MapPin, HeartHandshake, Users, Briefcase, GraduationCap, BookOpen, School, MessagesSquare, Megaphone, ArrowLeft, ArrowRight } from "lucide-react";
+import { MapPin, HeartHandshake, Users, Briefcase, GraduationCap, BookOpen, School, MessagesSquare, Megaphone } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 
 const audiences = {
@@ -42,16 +39,15 @@ const audiences = {
 };
 
 const labels = {
-  he: { heading: 'למי Consenz יכולה לעזור?', sub: 'קהילות וארגונים שרוצים להפוך רעיונות לשינוי משותף', cta: 'איך זה יכול לעזור לקבוצה שלנו?' },
-  ar: { heading: 'لمن يمكن أن تساعد Consenz؟', sub: 'مجتمعات ومنظمات تريد تحويل الأفكار إلى تغيير مشترك', cta: 'كيف يمكن أن يساعد مجموعتنا؟' },
-  en: { heading: 'Who can Consenz help?', sub: 'Communities and organizations that want to turn ideas into shared change', cta: 'How can this help our group?' },
+  he: { heading: 'למי Consenz יכולה לעזור?', sub: 'קהילות וארגונים שרוצים להפוך רעיונות לשינוי משותף' },
+  ar: { heading: 'لمن يمكن أن تساعد Consenz؟', sub: 'مجتمعات ومنظمات تريد تحويل الأفكار إلى تغيير مشترك' },
+  en: { heading: 'Who can Consenz help?', sub: 'Communities and organizations that want to turn ideas into shared change' },
 };
 
 export default function AudienceSection() {
-  const { language, isRTL } = useLanguage();
+  const { language } = useLanguage();
   const items = audiences[language] || audiences.en;
   const copy = labels[language] || labels.en;
-  const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   return (
     <section id="audience-section" className="max-w-7xl mx-auto px-6 py-16" aria-labelledby="audience-heading">
@@ -79,14 +75,6 @@ export default function AudienceSection() {
         ))}
       </div>
 
-      <div className="mt-8 text-center">
-        <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white">
-          <Link to={createPageUrl("LearnMore")}>
-            {copy.cta}
-            <Arrow className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
     </section>
   );
 }
