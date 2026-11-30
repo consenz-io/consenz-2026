@@ -7,16 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Users, Trophy, CheckCircle, MessageSquare } from "lucide-react";
 import TourScrollButton from "@/components/tutorial/TourScrollButton";
 import { useLanguage } from "@/components/LanguageContext";
-import StatsCards from "./StatsCards";
 import SingleLineHeroTitle from "@/components/home/SingleLineHeroTitle";
 import TranslatablePlatformText from "@/components/translation/TranslatablePlatformText";
 
-const scrollToGroups = () => {
-  const el = window.document?.getElementById('recent-documents-section');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
-
-export default function HeroSection({ documentsCount, displayedUsers, publicProfilesLoading, averageConsensus, onContributorsClick, contributorsCount }) {
+export default function HeroSection() {
   const { t, isRTL, language } = useLanguage();
   const [expandedCard, setExpandedCard] = React.useState(null);
 
@@ -116,16 +110,6 @@ export default function HeroSection({ documentsCount, displayedUsers, publicProf
             </Button>
           </div>
         </div>
-
-        <StatsCards
-          documentsCount={documentsCount}
-          displayedUsers={displayedUsers}
-          publicProfilesLoading={publicProfilesLoading}
-          averageConsensus={averageConsensus}
-          onContributorsClick={onContributorsClick}
-          onDocumentsClick={scrollToGroups}
-          contributorsCount={contributorsCount} />
-        
       </div>
     </section>);
 
