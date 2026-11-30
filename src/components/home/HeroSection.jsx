@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, Trophy, CheckCircle, MessageSquare } from "lucide-react";
+import { FileText, Users, Vote, Handshake } from "lucide-react";
 import TourScrollButton from "@/components/tutorial/TourScrollButton";
 import { useLanguage } from "@/components/LanguageContext";
 import SingleLineHeroTitle from "@/components/home/SingleLineHeroTitle";
@@ -21,22 +21,22 @@ export default function HeroSection() {
 
   const features = {
     he: [
-    { icon: Users, title: 'יש מסמכים שמשפיעים על חיינו', desc: 'אפשר לעצב אותם יחד, גם בקבוצות גדולות', longDesc: 'המסמך נערך יחד: כל משתתף יכול להציע סעיף חדש, עריכה או מחיקה. כל הצעה נפתחת לדיון ולהצבעה, וכל קול נספר. כך ההחלטות נקבעות על ידי מי שהן נוגעות לו, ולא רק על ידי מי שמנהל את המסמך.' },
-    { icon: CheckCircle, title: 'להפוך הצבעות להסכמות', desc: 'הצעות שמקבלות תמיכה מצטרפות למסמך', longDesc: 'הצעה מתקבלת כשהפער בין בעד ונגד מגיע לרף הנדרש. הרף מתעדכן לפי רמת ההסכמה שנבנתה במסמך, כך שהכללים מתפתחים עם הקהילה ומעודדים ניסוחים שמגייסים תמיכה רחבה.' },
-    { icon: MessageSquare, title: 'לתת מקום לקולות רבים', desc: 'דנים בסעיפים שונים ומתקדמים יחד', longDesc: 'הדיונים מחולקים לפי סעיפים, כך שאפשר לקדם נושאים שונים במקביל. כל משתתף בוחר מתי ואיפה להשתתף, גם כשהקהילה גדלה, וההצבעות מרכזות את ההכרעות למסמך אחד.' },
-    { icon: Trophy, title: 'לעקוב אחרי הדרך', desc: 'רואים אילו הצעות התקבלו ואיך', longDesc: 'כל שינוי שהתקבל נשמר בהיסטוריית הגרסאות, עם ההסבר וההצבעה שהובילו אליו. אפשר לראות איך המסמך התפתח, מה התקבל ומה נדחה, ולחזור לכל שלב בדרך.' }],
+    { icon: FileText, title: 'מהשכונה ועד המדינה', subtitle: 'יש מסמכים שמשפיעים על חיינו', tags: ['תקנון ועד בית', 'תקציב עירוני', 'תכנית מתאר', 'חוקים', 'חוקה'], longDesc: 'המסמכים שקובעים איך מתנהלים חיינו נכתבים לרוב הרחק מאלה שהם נוגעים להם. ב-Consenz כל מי שמושפע ממסמך יכול להשפיע על הניסוח שלו, בכל רמה: מהקהילה המקומית ועד הרמה הארצית.' },
+    { icon: Users, title: 'עריכה משותפת בקבוצה גדולה', subtitle: 'כאן תוכלו לערוך אותם יחד גם בקבוצות גדולות', longDesc: 'כל משתתף יכול להציע סעיף חדש, עריכה של סעיף קיים או מחיקה שלו. כל הצעה נפתחת לדיון ולהצבעה, וכל קול נספר. המסמך מתעדכן עם ההחלטות של המשתתפים, לא רק של מי שמנהל אותו.' },
+    { icon: Vote, title: 'כל הצעה עולה להצבעה', subtitle: 'הצבעה שקופה על כל שינוי', longDesc: 'כל משתתף רואה את ההצעות הפתוחות ומצביע בעד או נגד. ההצבעה גלויה, וכל אחד יכול לראות כמה תמיכה יש לכל הצעה לפני שהוא מחליט.' },
+    { icon: Handshake, title: 'מגיעים להסכמה', subtitle: 'המסמך מתעדכן רק כשנבנית תמיכה רחבה', longDesc: 'הצעה מתקבלת כשהפער בין בעד ונגד מגיע לרף הנדרש. הרף מתעדכן לפי רמת ההסכמה שנבנתה במסמך, כך שהכללים מתפתחים עם הקהילה ומעודדים ניסוחים שמגייסים תמיכה רחבה.' }],
 
     ar: [
-    { icon: Users, title: 'هناك وثائق تؤثر في حياتنا', desc: 'يمكن صياغتها معاً، حتى في المجموعات الكبيرة', longDesc: 'تُحرَّر الوثيقة معاً: يمكن لكل مشارك أن يقترح بنداً جديداً أو تعديلاً أو حذفاً. كل اقتراح يُفتح للنقاش والتصويت، ويُحسب كل صوت. وهكذا تُحدَّد القرارات من قبل من تمسّه، لا من قبل من يدير الوثيقة فقط.' },
-    { icon: CheckCircle, title: 'تحويل الأصوات إلى توافق', desc: 'الاقتراحات التي تحظى بدعم تنضم إلى الوثيقة', longDesc: 'يُقبل الاقتراح عندما يبلغ الفارق بين المؤيدين والمعارضين العتبة المطلوبة. وتُحدَّث العتبة وفق مستوى التوافق الذي بُني في الوثيقة، فتتطور القواعد مع المجتمع وتشجع على صياغات تحظى بتأييد واسع.' },
-    { icon: MessageSquare, title: 'إفساح المجال لأصوات كثيرة', desc: 'نناقش بنوداً مختلفة ونتقدم معاً', longDesc: 'تُنظَّم النقاشات بحسب البنود، فيمكن العمل على قضايا مختلفة بالتوازي. يختار كل مشارك متى وأين يشارك، حتى مع نمو المجتمع، ويجمع التصويت القرارات في وثيقة واحدة.' },
-    { icon: Trophy, title: 'متابعة الطريق', desc: 'ترى أي اقتراحات قُبلت وكيف', longDesc: 'كل تغيير مقبول يُحفظ في تاريخ الإصدارات، مع التفسير والتصويت اللذين أدّيا إليه. يمكنك أن ترى كيف تطورت الوثيقة، وما قُبل وما رُفض، والعودة إلى أي مرحلة من الطريق.' }],
+    { icon: FileText, title: 'من الحي إلى الدولة', subtitle: 'هناك وثائق تؤثر في حياتنا', tags: ['نظام لجنة الحي', 'ميزانية البلدية', 'المخطط الهيكلي', 'قوانين', 'دستور'], longDesc: 'الوثائق التي تحدد كيف تسير حياتنا تُكتب غالباً بعيداً عن من تمسّهم. في Consenz كل من تتأثر حياته بوثيقة يمكنه التأثير في صياغتها، على كل المستويات: من المجتمع المحلي حتى المستوى الوطني.' },
+    { icon: Users, title: 'تحرير مشترك في مجموعة كبيرة', subtitle: 'هنا يمكنكم تحريرها معاً حتى في المجموعات الكبيرة', longDesc: 'يمكن لكل مشارك أن يقترح بنداً جديداً أو تعديل بند قائم أو حذفه. كل اقتراح يُفتح للنقاش والتصويت، ويُحسب كل صوت. وتتحدّث الوثيقة بقرارات المشاركين، لا بقرار من يديرها فقط.' },
+    { icon: Vote, title: 'كل اقتراح يُطرح للتصويت', subtitle: 'تصويت شفاف على كل تغيير', longDesc: 'يرى كل مشارك الاقتراحات المفتوحة ويصوّت مؤيداً أو معارضاً. التصويت مكشوف، ويمكن لكل واحد أن يرى حجم التأييد لكل اقتراح قبل أن يقرر.' },
+    { icon: Handshake, title: 'نصل إلى توافق', subtitle: 'لا تتحدّث الوثيقة إلا عندما يُبنى تأييد واسع', longDesc: 'يُقبل الاقتراح عندما يبلغ الفارق بين المؤيدين والمعارضين العتبة المطلوبة. وتُحدَّث العتبة وفق مستوى التوافق الذي بُني في الوثيقة، فتتطور القواعد مع المجتمع وتشجع على صياغات تحظى بتأييد واسع.' }],
 
     en: [
-    { icon: Users, title: 'Some documents shape our lives', desc: 'You can shape them together, even in large groups', longDesc: 'The document is edited together: every participant can propose a new clause, an edit, or a deletion. Each proposal opens for discussion and voting, and every vote counts. Decisions are made by the people they affect, not only by whoever manages the document.' },
-    { icon: CheckCircle, title: 'Turn votes into agreement', desc: 'Proposals that gain support join the document', longDesc: 'A proposal is accepted when the gap between votes for and against reaches the required threshold. That threshold updates with the level of agreement the document has built, so the rules evolve with the community and reward wording that earns broad support.' },
-    { icon: MessageSquare, title: 'Make room for many voices', desc: 'Discuss different clauses and move forward together', longDesc: 'Discussions are organized by clause, so different issues can move forward in parallel. Each participant chooses when and where to take part, even as the community grows, and voting brings the decisions together into one document.' },
-    { icon: Trophy, title: 'Follow the path', desc: 'See which proposals were accepted, and how', longDesc: 'Every accepted change is kept in the version history, with the explanation and the vote that led to it. You can see how the document developed, what was accepted and what was rejected, and return to any step along the way.' }]
+    { icon: FileText, title: 'From the neighborhood to the nation', subtitle: 'Some documents shape our lives', tags: ['Building committee bylaws', 'Municipal budget', 'Zoning plan', 'Laws', 'Constitution'], longDesc: 'The documents that decide how our lives are run are usually written far from the people they affect. On Consenz, everyone affected by a document can shape its wording, at every level: from the local community to the national one.' },
+    { icon: Users, title: 'Editing together in a large group', subtitle: 'Here you can edit them together, even in large groups', longDesc: 'Every participant can propose a new clause, an edit to an existing one, or a deletion. Each proposal opens for discussion and voting, and every vote counts. The document updates with the decisions of its participants, not only whoever manages it.' },
+    { icon: Vote, title: 'Every proposal goes to a vote', subtitle: 'A transparent vote on every change', longDesc: 'Every participant sees the open proposals and votes for or against. Voting is open, and each person can see how much support a proposal has before deciding.' },
+    { icon: Handshake, title: 'Reaching agreement', subtitle: 'The document updates only when broad support is built', longDesc: 'A proposal is accepted when the gap between votes for and against reaches the required threshold. That threshold updates with the level of agreement the document has built, so the rules evolve with the community and reward wording that earns broad support.' }]
 
   };
 
@@ -83,15 +83,24 @@ export default function HeroSection() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-slate-900 text-[13px] md:text-base leading-[1.15]">{feature.title}</h3>
-                    <p className="text-slate-600 text-xs md:text-sm leading-relaxed mt-0.5 inline">{feature.desc}</p>
-                    <button
-                      onClick={() => setExpandedCard(expandedCard === idx ? null : idx)}
-                      className="inline text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors mr-1"
-                      aria-expanded={expandedCard === idx}>
-                      {expandedCard === idx ? (lessLabel[language] || lessLabel.en) : (moreLabel[language] || moreLabel.en)}
-                    </button>
+                    <p className="text-slate-700 font-medium text-xs md:text-sm leading-relaxed mt-0.5">{feature.subtitle}</p>
                   </div>
                 </div>
+                {feature.tags &&
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {feature.tags.map((tag) =>
+                  <span key={tag} className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-[10px] md:text-xs font-medium">
+                    {tag}
+                  </span>
+                  )}
+                </div>
+                }
+                <button
+                  onClick={() => setExpandedCard(expandedCard === idx ? null : idx)}
+                  className="self-start text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors mt-1.5"
+                  aria-expanded={expandedCard === idx}>
+                  {expandedCard === idx ? (lessLabel[language] || lessLabel.en) : (moreLabel[language] || moreLabel.en)}
+                </button>
                 {expandedCard === idx &&
                 <p className="text-slate-600 text-xs md:text-sm leading-relaxed mt-2 pt-2 border-t border-slate-200">
                   {feature.longDesc}
