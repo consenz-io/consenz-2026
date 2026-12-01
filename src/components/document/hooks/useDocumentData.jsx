@@ -225,6 +225,33 @@ export function useDocumentData(documentId) {
     })();
   }, [user?.id, documentId, queryClient]);
 
+  // Close suggestions whose voting time ended. The scheduled sweep is not always
+  // active, so a document load also finishes the job for its own suggestions.
+  // Only fires when the loaded data actually holds an expired pending proposal.
+  const expiredCloseRef = useRef(new Set());
+  useEffect(() => {
+    if (!user?.id || !documentId) return;
+    const now = Date.now();
+    const hasExpired = suggestions.some((s) =>
+      s.documentId === documentId &&
+      s.status === 'pending' &&
+      s.timerEndsAt &&
+      new Date(s.timerEndsAt).getTime() <= now
+    );
+    if (!hasExpired) return;
+
+    const key = `${user.id}:${documentId}`;
+    if (expiredCloseRef.current.has(key)) return;
+    expiredCloseRef.current.add(key);
+
+    base44.functions.invoke('expireDocumentSuggestions', { documentId })
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ['suggestions', documentId] });
+        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      })
+      .catch((err) => console.error('[CLOSE EXPIRED SUGGESTIONS] Failed:', err));
+  }, [user?.id, documentId, suggestions, queryClient]);
+
   const { data: isAdmin = false } = useQuery({
     queryKey: ['isAdmin', documentId, user?.id],
     queryFn: async () => {
