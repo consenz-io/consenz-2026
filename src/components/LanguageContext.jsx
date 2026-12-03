@@ -636,7 +636,7 @@ const translations = {
     // דף הבית
     democraticCollaboration: "החלטות משותפות, השפעה אמיתית",
     buildConsensus: "בנו קונצננזוס נסחו ביחד",
-    buildConsensusTitle: "ההחלטות נוגעות לכולנו",
+    buildConsensusTitle: "יש החלטות שנוגעות לכולנו",
     draftTogetherTitle: "בואו לעצב אותן יחד",
     platformDescription: "פלטפורמה לשיתוף פעולה לניסוח מסמכי מדיניות, חוקות והחלטות באמצעות הצבעה שקופה ואלגוריתמי קונצנזוס דינמיים.",
     getStarted: "התחלה",
