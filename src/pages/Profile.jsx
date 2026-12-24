@@ -22,6 +22,7 @@ import EmailPreferences from "@/components/profile/EmailPreferences";
 import DeleteAccountCard from "@/components/profile/DeleteAccountCard";
 import PointsHistoryList from "@/components/profile/PointsHistoryList";
 import PointsTransferCard from "@/components/profile/PointsTransferCard";
+import ProfileBadges from "@/components/profile/ProfileBadges";
 import { userProfileCache } from "@/components/utils/cache";
 
 export default function Profile() {
@@ -622,6 +623,8 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        <ProfileBadges userId={user.id} />
 
         {!isOwnProfile && currentUser && user?.id &&
         <PointsTransferCard

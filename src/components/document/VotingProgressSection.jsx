@@ -172,6 +172,9 @@ export default function VotingProgressSection({ suggestion, document, userVote, 
   // Does the hovered pro vote reach the threshold? If so, this is the deciding vote.
   const proWouldPass = hoverVote === 'pro' && afterProDelta >= threshold && !passed;
 
+  // Close to the threshold — surface the remaining gap as a prominent banner.
+  const isClose = !effectiveReadOnly && !passed && !isExistingSection && votesNeeded > 0 && votesNeeded <= 2;
+
   // Date formatter for below-bar status text (accepted/rejected/admin labels + date)
   const formatStatusDate = (date) => parseUserDate(date).toLocaleString(
     language === 'he' ? 'he-IL' : language === 'ar' ? 'ar-SA' : 'en-GB',
@@ -205,8 +208,8 @@ export default function VotingProgressSection({ suggestion, document, userVote, 
   hoverVote === 'con' ?
   language === 'he' ? `הצבעתך תרחיק את ההצעה מאישור` : language === 'ar' ? 'سيبعد صوتك الاقتراح عن القبول' : 'Your vote will push back the proposal' :
   votesNeeded === 1 ?
-  language === 'he' ? `עוד הצבעת בעד אחת חסרה לאישור` : language === 'ar' ? 'مطلوب مؤيد واحد فقط للموافقة' : '1 more supporter needed' :
-  language === 'he' ? `עוד ${votesNeeded} תומכים דרושים לאישור` : language === 'ar' ? `${votesNeeded} مؤيدين إضافيين مطلوبين للموافقة` : `${votesNeeded} more supporters needed`;
+  language === 'he' ? `עוד הצבעת בעד אחת וההצעה עוברת!` : language === 'ar' ? 'صوت مؤيد واحد فقط ويُقبل الاقتراح!' : '1 more pro vote and it passes!' :
+  language === 'he' ? `עוד ${votesNeeded} הצבעות בעד וההצעה עוברת!` : language === 'ar' ? `${votesNeeded} أصوات مؤيدة إضافية ويُقبل الاقتراح!` : `${votesNeeded} more pro votes and it passes!`;
 
   // Below-bar date line: "Created by admin on <date>" or "Accepted on <date>"
   const belowBarInfo = (() => {
@@ -292,9 +295,16 @@ export default function VotingProgressSection({ suggestion, document, userVote, 
             </div>
 
             {/* Status text — below bar, centered (all statuses: pending, accepted, rejected, admin) */}
+            {isClose ?
+            <div className="mt-3 rounded-xl border-2 border-amber-300 bg-amber-50 px-3 py-2 text-center" data-tutorial="votes-needed">
+              <p className="text-base md:text-lg font-extrabold text-amber-900 leading-snug" dir={isRTL ? 'rtl' : 'ltr'}>
+                {belowBarStatusText}
+              </p>
+            </div> :
             <p className="text-xs mt-2 font-medium text-slate-500 text-center" dir={isRTL ? 'rtl' : 'ltr'}>
               {belowBarStatusText}
             </p>
+            }
           </div>
       </Link>
       </CounterTooltip>

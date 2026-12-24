@@ -20,6 +20,11 @@ export default function PointsInfoModal({ open, onClose }) {
       sub: t("Suggest adding a new section", "הצעת הוספת סעיף חדש", "اقتراح إضافة قسم جديد"),
       amount: -350,
     },
+    {
+      label: t("Topic Edit Suggestion", "הצעה לעריכת נושא", "اقتراح تعديل موضوع"),
+      sub: t("Suggest editing a topic title", "הצעת עריכה לכותרת נושא", "اقتراح تعديل عنوان موضوع"),
+      amount: -100,
+    },
   ];
 
   const rewards = [
@@ -37,6 +42,16 @@ export default function PointsInfoModal({ open, onClose }) {
       label: t("Your vote aligned with outcome", "הצבעתך תרמה לקבלת או דחיית הצעה", "تصويتك توافق مع النتيجة النهائية"),
       sub: t("Voted pro on an accepted suggestion", "אם הצבעת בעד הצעה שהתקבלה או נגד עבור הצעה שנדחתה", "صوّتت مع على اقتراح تم قبوله"),
       amount: +50,
+    },
+    {
+      label: t("Vote against a rejected suggestion", "הצבעת נגד הצעה שנדחתה", "التصويت ضد اقتراح مرفوض"),
+      sub: t("Each con vote on a rejected suggestion", "כל הצבעת נגד על הצעה שנדחתה", "كل تصويت ضد على اقتراح مرفوض"),
+      amount: +50,
+    },
+    {
+      label: t("Like on your comment", "לייק על התגובה שלך", "إعجاب على تعليقك"),
+      sub: t("Each like received on your comments", "כל לייק שהתגובה שלך קיבלה", "كل إعجاب تتلقاه تعليقاتك"),
+      amount: +5,
     },
   ];
 
@@ -56,9 +71,9 @@ export default function PointsInfoModal({ open, onClose }) {
       color: "text-green-600 bg-green-50 border-green-200",
       title: t("Positive Incentives", "תמריצים חיוביים", "حوافز إيجابية"),
       desc: t(
-        "Every pro vote earns +10 points. Accepted suggestions earn +100. This aligns personal benefit with collective good — quality is measured by community consensus, not a central authority.",
-        "כל הצבעת בעד מזכה ב-+10 נקודות. הצעות שהתקבלו מזכות ב-+100. זה מיישר תועלת אישית עם טובת הכלל — האיכות נמדדת בקונצנזוס קהילתי, לא ברשות מרכזית.",
-        "كل صوت مع يكسب +10 نقاط. الاقتراحات المقبولة تكسب +100. هذا يوائم الفائدة الشخصية مع الصالح الجماعي — الجودة تُقاس بإجماع المجتمع، وليس بسلطة مركزية."
+        "Every pro vote earns +10 points. Accepted suggestions earn +500. This aligns personal benefit with collective good — quality is measured by community consensus, not a central authority.",
+        "כל הצבעת בעד מזכה ב-+10 נקודות. הצעות שהתקבלו מזכות ב-+500. זה מיישר תועלת אישית עם טובת הכלל — האיכות נמדדת בקונצנזוס קהילתי, לא ברשות מרכזית.",
+        "كل صوت مع يكسب +10 نقاط. الاقتراحات المقبولة تكسب +500. هذا يوائم الفائدة الشخصية مع الصالح الجماعي — الجودة تُقاس بإجماع المجتمع، وليس بسلطة مركزية."
       ),
     },
   ];

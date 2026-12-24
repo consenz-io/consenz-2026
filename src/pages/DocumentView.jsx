@@ -20,6 +20,7 @@ import { useDocumentSubscriptions } from "../components/document/hooks/useDocume
 import DocumentHeader from "../components/document/DocumentHeader";
 import DocumentDescription from "../components/document/DocumentDescription";
 import DocumentCounters from "../components/document/DocumentCounters";
+import DocumentUserMark from "../components/document/DocumentUserMark";
 import FloatingSuggestionNav from "../components/document/FloatingSuggestionNav";
 import CurrentVersionButton from "../components/document/CurrentVersionButton";
 import DocumentDiscussionButton from "../components/document/DocumentDiscussionButton";
@@ -663,6 +664,9 @@ export default function DocumentView() {
                 scrollToSuggestion(currentSuggestionIndex);
               }}
             />
+
+            {/* The logged-in user's own mark on this document */}
+            <DocumentUserMark suggestions={suggestions} allVotes={allVotes} user={user} />
 
             {/* Document content */}
             <div className="document-sections-area w-full">

@@ -65,9 +65,12 @@ const VotesNeededCounter = React.memo(function VotesNeededCounter({ suggestion, 
   const conVotes = suggestion.conVotes || 0;
   const delta = proVotes - conVotes;
   const progressPercent = Math.min(100, Math.max(0, (delta / threshold) * 100));
-  const statusText = votesNeeded === 1
-    ? (language === 'he' ? 'עוד הצבעת בעד אחת חסרה לאישור' : language === 'ar' ? 'مطلوب مؤيد واحد فقط للموافقة' : '1 more supporter needed')
-    : (language === 'he' ? `עוד ${votesNeeded} תומכים דרושים לאישור` : language === 'ar' ? `${votesNeeded} مؤيدين إضافيين مطلوبين للموافقة` : `${votesNeeded} more supporters needed`);
+  const statusText = votesNeeded === 0
+    ? (language === 'he' ? 'ההצעה עברה את הסף!' : language === 'ar' ? 'تجاوز الاقتراح العتبة!' : 'The proposal passed the threshold!')
+    : votesNeeded === 1
+    ? (language === 'he' ? 'עוד הצבעת בעד אחת וההצעה עוברת!' : language === 'ar' ? 'صوت مؤيد واحد فقط ويُقبل الاقتراح!' : '1 more pro vote and it passes!')
+    : (language === 'he' ? `עוד ${votesNeeded} הצבעות בעד וההצעה עוברת!` : language === 'ar' ? `${votesNeeded} أصوات مؤيدة إضافية ويُقبل الاقتراح!` : `${votesNeeded} more pro votes and it passes!`);
+  const isClose = votesNeeded > 0 && votesNeeded <= 2;
 
   return (
     <Link
@@ -85,15 +88,20 @@ const VotesNeededCounter = React.memo(function VotesNeededCounter({ suggestion, 
         </div>
         <div className="relative h-3 bg-slate-200 rounded-full overflow-hidden">
           <motion.div
-            className="h-full rounded-full bg-blue-400 transition-colors duration-300"
+            className={`h-full rounded-full transition-colors duration-300 ${isClose ? 'bg-amber-500' : 'bg-blue-400'}`}
             initial={false}
             animate={{ width: `${progressPercent}%` }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           />
         </div>
+        {isClose ?
+        <div className="mt-2 rounded-lg border-2 border-amber-300 bg-amber-50 px-2 py-1.5 text-center">
+          <p className="text-sm md:text-base font-extrabold text-amber-900 leading-tight">{statusText}</p>
+        </div> :
         <p className="text-xs mt-2 text-center font-medium text-slate-500">
           {statusText}
         </p>
+        }
       </div>
     </Link>
   );
