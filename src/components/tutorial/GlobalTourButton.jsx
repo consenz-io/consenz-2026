@@ -123,7 +123,8 @@ export default function GlobalTourButton({ user }) {
         className="fixed bottom-6 inset-x-0 z-40 flex justify-center px-4 pointer-events-none"
       >
         <Button
-          className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg pointer-events-auto"
+          variant="outline"
+          className="bg-white border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 shadow-sm pointer-events-auto"
           onClick={() => base44.auth.redirectToLogin(window.location.href)}
         >
           <LogIn className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} aria-hidden="true" />

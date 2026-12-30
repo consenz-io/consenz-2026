@@ -241,7 +241,7 @@ function SidebarInner({ isMobileViewport, navigationItems, language, location, u
 
         <Button
           onClick={() => base44.auth.redirectToLogin()}
-          className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg"
+          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
           aria-label={isRTL ? 'כניסה למערכת' : 'Sign in to system'}>
             <LogIn className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} aria-hidden="true" />
             {t('signIn')}
@@ -622,7 +622,8 @@ function LayoutContent({ children, currentPageName }) {
               <>
                 <Button
                   onClick={() => base44.auth.redirectToLogin()}
-                  className="flex-shrink-0 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg"
+                  size="sm"
+                  className="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
                   aria-label={isRTL ? 'כניסה למערכת' : 'Sign in'}>
                   <LogIn className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} aria-hidden="true" />
                   {t('signIn')}
