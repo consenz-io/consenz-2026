@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { notifyNewBadges } from '../../shared/badges.ts';
 
 const LANG_NAMES: Record<string, string> = { en: 'English', he: 'עברית', ar: 'العربية' };
 
@@ -98,6 +99,10 @@ export default async function (req: Request): Promise<Response> {
         actionUrl: '/TranslationReview',
         read: false,
       }).catch(() => {});
+    }
+
+    if (action === 'approve' && record.userId) {
+      await notifyNewBadges(base44.asServiceRole, record.userId);
     }
 
     return Response.json({ record: updated });

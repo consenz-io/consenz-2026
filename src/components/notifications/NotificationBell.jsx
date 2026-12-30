@@ -187,6 +187,8 @@ export default function NotificationBell({ user }) {
         return '🪙';
       case 'points_granted':
         return '🎁';
+      case 'badge_earned':
+        return '🏅';
       default:
         return '🔔';
     }

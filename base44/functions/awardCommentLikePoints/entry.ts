@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { checkDocumentAccess } from '../../shared/documentAuth.ts';
+import { notifyNewBadges } from '../../shared/badges.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -142,6 +143,10 @@ Deno.serve(async (req) => {
         actionUrl
       })
     ]);
+
+    if (isLiking) {
+      await notifyNewBadges(base44.asServiceRole, creatorId);
+    }
 
     console.log(`[AWARD COMMENT LIKE] ${isLiking ? '+' : '-'}5 points to creator ${creatorId} for comment ${commentId}`);
     return Response.json({ success: true, awarded: amount });

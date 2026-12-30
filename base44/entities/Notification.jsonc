@@ -28,7 +28,8 @@
         "similarity_check_failed",
         "translation_suggestion",
         "points_received",
-        "points_granted"
+        "points_granted",
+        "badge_earned"
       ],
       "description": "Type of notification"
     },
@@ -59,7 +60,8 @@
         "topic",
         "group",
         "conversation",
-        "translation"
+        "translation",
+        "badge"
       ],
       "description": "Type of related entity"
     },

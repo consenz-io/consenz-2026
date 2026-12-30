@@ -4,6 +4,7 @@ import { authorizeInternalOrUser, INTERNAL_AUTOMATION_TOKEN } from '../../shared
 import { buildTranslations, t } from '../../shared/notificationTranslations.ts';
 import { detectLanguage, isValidObjectId, filterValidObjectIds } from '../../shared/documentUtils.ts';
 import { notifyGroupAdmins } from '../../shared/groupAdminNotifications.ts';
+import { notifyNewBadges } from '../../shared/badges.ts';
 
 async function calculateContributors(base44, documentId) {
   const [suggestions, sections, agreements] = await Promise.all([
@@ -713,6 +714,11 @@ Deno.serve(async (req) => {
       relatedEntityId: suggestion.id,
       relatedEntityType: 'suggestion',
     });
+
+    // Notify the proposal creator if this acceptance earned them a badge.
+    if (suggestion.created_by_id) {
+      await notifyNewBadges(base44.asServiceRole, suggestion.created_by_id);
+    }
 
     console.log('[PROCESS ACCEPTANCE V4] Completed successfully');
 
