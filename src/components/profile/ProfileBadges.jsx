@@ -9,47 +9,47 @@ import { useLanguage } from "@/components/LanguageContext";
 const BADGE_META = {
   accepted_proposals: {
     icon: FileCheck,
-    title: { he: "מנסח", en: "Drafter", ar: "صيّاغ" },
+    title: { he: "ניסוח", en: "Drafter", ar: "صياغة" },
     desc: {
-      he: "3 הצעות שהצעת התקבלו",
-      en: "3 of your proposals were accepted",
-      ar: "قُبلت 3 من اقتراحاتك",
+      he: "3 הצעות שאושרו",
+      en: "3 accepted proposals",
+      ar: "3 اقتراحات تمت الموافقة عليها",
     },
   },
   decided_votes: {
     icon: ThumbsUp,
-    title: { he: "מכריע", en: "Decider", ar: "حاسم" },
+    title: { he: "הכרעה", en: "Decider", ar: "حسم" },
     desc: {
-      he: "הצבעת על 20 הצעות שהגיעו להכרעה",
-      en: "Voted on 20 proposals that reached a decision",
-      ar: "صوّتت على 20 اقتراحًا وصلت إلى قرار",
+      he: "הצבעה על 20 הצעות שהוכרעו",
+      en: "Voted on 20 decided proposals",
+      ar: "تصويت على 20 اقتراحًا حُسمت",
     },
   },
   translation_approved: {
     icon: Languages,
-    title: { he: "מתרגם", en: "Translator", ar: "مترجم" },
+    title: { he: "תרגום", en: "Translator", ar: "ترجمة" },
     desc: {
-      he: "תרגום שהצעת אושר",
-      en: "A translation you proposed was approved",
-      ar: "تمت الموافقة على ترجمة اقترحتها",
+      he: "תרגום שהוצע אושר",
+      en: "An approved translation suggestion",
+      ar: "ترجمة مقترحة تمت الموافقة عليها",
     },
   },
   minority_voice: {
     icon: Shield,
-    title: { he: "שומר על המיעוט", en: "Minority voice", ar: "صوت الأقلية" },
+    title: { he: "קול המיעוט", en: "Minority voice", ar: "صوت الأقلية" },
     desc: {
-      he: "הצבעת נגד הצעה שהתקבלה",
-      en: "Voted against a proposal that was accepted",
-      ar: "صوّتت ضد اقتراح تم قبوله",
+      he: "הצבעה נגד הצעה שהתקבלה",
+      en: "Voted against an accepted proposal",
+      ar: "تصويت ضد اقتراح تم قبوله",
     },
   },
   community_voice: {
     icon: Heart,
     title: { he: "קול בקהילה", en: "Community voice", ar: "صوت المجتمع" },
     desc: {
-      he: "5 לייקים על התגובות שלך",
-      en: "5 likes on your comments",
-      ar: "5 إعجابات على تعليقاتك",
+      he: "5 לייקים על תגובות",
+      en: "5 likes on comments",
+      ar: "5 إعجابات على التعليقات",
     },
   },
 };
@@ -70,27 +70,30 @@ export default function ProfileBadges({ userId }) {
 
   return (
     <Card className="bg-white overflow-hidden w-full max-w-full">
-      <CardHeader className="p-3 md:p-6">
-        <CardTitle className="break-words">
+      <CardHeader className="p-3 md:p-4 pb-2 md:pb-2">
+        <CardTitle className="text-base md:text-lg break-words">
           {lang === "he" ? "תגים" : lang === "ar" ? "شارات" : "Badges"}
+          <span className="ms-2 text-xs font-semibold text-amber-700">
+            {earnedCount}/{badges.length || 5}
+          </span>
         </CardTitle>
-        <CardDescription className="break-words">
+        <CardDescription className="text-xs md:text-sm break-words">
           {lang === "he"
-            ? `תגים על התנהגות שמקדמת דיון ומסמכים משותפים, לא על כמות. הושגו ${earnedCount} מתוך ${badges.length || 5}.`
+            ? "על התנהגות שמקדמת דיון, לא על כמות"
             : lang === "ar"
-            ? `شارات على السلوك الذي يعزز النقاش والمستندات المشتركة، وليس على الكمية. تم تحقيق ${earnedCount} من ${badges.length || 5}.`
-            : `Badges for behaviour that advances discussion and shared documents, not volume. ${earnedCount} of ${badges.length || 5} earned.`}
+            ? "على السلوك الذي يعزز النقاش، لا الكمية"
+            : "For behaviour that advances discussion, not volume"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-3 md:p-6 pt-0 md:pt-0">
+      <CardContent className="p-3 md:p-4 pt-0 md:pt-0">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-20 w-full" />
+              <Skeleton key={i} className="h-11 w-full" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {badges.map((badge) => {
               const meta = BADGE_META[badge.key];
               if (!meta) return null;
@@ -99,37 +102,37 @@ export default function ProfileBadges({ userId }) {
               return (
                 <div
                   key={badge.key}
-                  className={`flex items-start gap-3 rounded-xl border-2 p-3 ${
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
                     badge.earned
                       ? "border-amber-300 bg-amber-50"
                       : "border-slate-200 bg-slate-50 opacity-80"
                   }`}
                 >
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                       badge.earned ? "bg-amber-500 text-white" : "bg-slate-200 text-slate-400"
                     }`}
                   >
                     {badge.earned ? (
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                      <Icon className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <Lock className="w-4 h-4" aria-hidden="true" />
+                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 leading-tight">
                     <p
-                      className={`font-bold text-sm ${
+                      className={`text-xs font-bold ${
                         badge.earned ? "text-amber-900" : "text-slate-600"
                       }`}
                     >
                       {meta.title[lang]}
+                      {!badge.earned && (
+                        <span className="ms-1.5 text-[11px] font-semibold text-slate-500">
+                          {progress}/{badge.target}
+                        </span>
+                      )}
                     </p>
-                    <p className="text-xs text-slate-600 leading-snug">{meta.desc[lang]}</p>
-                    {!badge.earned && (
-                      <p className="text-xs font-semibold text-slate-500 mt-1">
-                        {progress}/{badge.target}
-                      </p>
-                    )}
+                    <p className="text-[11px] text-slate-600 leading-tight">{meta.desc[lang]}</p>
                   </div>
                 </div>
               );
