@@ -59,23 +59,29 @@ const TEXT = {
   he: {
     ownTitle: "ההשפעה שלך",
     otherTitle: (name) => `ההשפעה של ${name}`,
-    subtitle: "הכרה בתרומות שעזרו לקדם מסמכים והחלטות משותפות",
-    emptyOwn: "כאן יתועדו הצעות שאושרו, הצבעות שהשפיעו ותרגומים שאושרו.",
-    emptyOther: "עדיין אין תרומות מתועדות בתהליך.",
+    subtitle: "אלה תגים שמקבלים אחרי פעולה שתורמת לקהילה ולקידום המסמך וההחלטות המשותפות",
+    accepted: "הצעות שאושרו",
+    decided: "הצבעות שהכריעו",
+    emptyOwn: "עדיין אין תגים. תגים מוענקים אחרי פעולה שתורמת לקהילה.",
+    emptyOther: "עדיין אין תגים על תרומה לקהילה.",
   },
   en: {
     ownTitle: "Your impact",
     otherTitle: (name) => `${name}'s impact`,
-    subtitle: "Recognition for contributions that helped move documents and shared decisions forward",
-    emptyOwn: "Accepted proposals, deciding votes and approved translations will be recorded here.",
-    emptyOther: "No documented contributions yet.",
+    subtitle: "These are badges earned for actions that contribute to the community and move documents and shared decisions forward",
+    accepted: "Accepted proposals",
+    decided: "Deciding votes",
+    emptyOwn: "No badges yet. Badges are awarded for actions that contribute to the community.",
+    emptyOther: "No contribution badges yet.",
   },
   ar: {
     ownTitle: "تأثيرك",
     otherTitle: (name) => `تأثير ${name}`,
-    subtitle: "تقدير للمساهمات التي ساعدت في دفع المستندات والقرارات المشتركة قدمًا",
-    emptyOwn: "ستُسجَّل هنا الاقتراحات الموافق عليها والتصويتات المؤثرة والترجمات المعتمدة.",
-    emptyOther: "لا توجد مساهمات موثّقة بعد.",
+    subtitle: "هذه شارات تُمنح بعد فعل يساهم في المجتمع ويدفع المستندات والقرارات المشتركة قدمًا",
+    accepted: "اقتراحات تمت الموافقة عليها",
+    decided: "تصويتات حاسمة",
+    emptyOwn: "لا توجد شارات بعد. تُمنح الشارات بعد فعل يساهم في المجتمع.",
+    emptyOther: "لا توجد شارات مساهمة بعد.",
   },
 };
 
@@ -92,7 +98,11 @@ export default function ProfileBadges({ userId, userName, isOwnProfile }) {
     staleTime: 5 * 60 * 1000,
   });
 
-  const earned = (data?.badges || []).filter((b) => b.earned && BADGE_META[b.key]);
+  const allBadges = data?.badges || [];
+  const earned = allBadges.filter((b) => b.earned && BADGE_META[b.key]);
+  const valueOf = (key) => allBadges.find((b) => b.key === key)?.value || 0;
+  const acceptedCount = valueOf("accepted_proposals");
+  const decidedCount = valueOf("decided_votes");
   const selectedMeta = selected ? BADGE_META[selected.key] : null;
 
   return (
@@ -101,6 +111,19 @@ export default function ProfileBadges({ userId, userName, isOwnProfile }) {
         {isOwnProfile ? text.ownTitle : text.otherTitle(userName || "")}
       </h2>
       <p className="text-xs md:text-sm text-slate-600 mt-1">{text.subtitle}</p>
+
+      {!isLoading && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex items-baseline gap-1.5 rounded-lg bg-green-50 border border-green-200 px-3 py-1.5">
+            <span className="text-lg md:text-xl font-bold text-green-800">{acceptedCount}</span>
+            <span className="text-xs md:text-sm font-medium text-green-900">{text.accepted}</span>
+          </div>
+          <div className="flex items-baseline gap-1.5 rounded-lg bg-blue-50 border border-blue-200 px-3 py-1.5">
+            <span className="text-lg md:text-xl font-bold text-blue-800">{decidedCount}</span>
+            <span className="text-xs md:text-sm font-medium text-blue-900">{text.decided}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex items-center gap-2 mt-3">
