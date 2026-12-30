@@ -344,6 +344,8 @@ export default function Profile() {
           </AlertDialogContent>
         </AlertDialog>
 
+        <ProfileBadges userId={user.id} userName={user.full_name} isOwnProfile={isOwnProfile} />
+
         <Card className="bg-white overflow-hidden w-full max-w-full">
           <CardHeader className="p-3 md:p-6">
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-2 md:gap-3">
@@ -644,8 +646,6 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
-
-        <ProfileBadges userId={user.id} />
 
         {!isOwnProfile && currentUser && user?.id &&
         <PointsTransferCard
