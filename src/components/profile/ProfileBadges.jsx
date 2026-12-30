@@ -94,20 +94,14 @@ export default function ProfileBadges({ userId }) {
   });
 
   const badges = data?.badges || [];
-  const earnedCount = badges.filter((b) => b.earned).length;
   const selectedMeta = selected ? BADGE_META[selected.key] : null;
 
   return (
     <Card className="bg-white overflow-hidden w-full max-w-full">
       <div className="flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 overflow-x-auto">
-        <div className="flex items-baseline gap-1.5 shrink-0">
-          <span className="text-sm md:text-base font-bold text-slate-900 whitespace-nowrap">
-            {lang === "he" ? "תגים" : lang === "ar" ? "شارات" : "Badges"}
-          </span>
-          <span className="text-xs font-semibold text-amber-700 whitespace-nowrap">
-            {earnedCount}/{badges.length || 5}
-          </span>
-        </div>
+        <span className="text-sm md:text-base font-bold text-slate-900 whitespace-nowrap shrink-0">
+          {lang === "he" ? "אותות" : lang === "ar" ? "أوسمة" : "Recognition"}
+        </span>
         {isLoading ? (
           <div className="flex items-center gap-2">
             {[0, 1, 2, 3, 4].map((i) => (
@@ -184,6 +178,15 @@ export default function ProfileBadges({ userId }) {
               </DialogDescription>
             </DialogHeader>
             <p className="text-sm text-slate-700 leading-relaxed">{selectedMeta.long[lang]}</p>
+            {!selected.earned && (
+              <p className="text-xs font-semibold text-amber-700">
+                {lang === "he"
+                  ? `עוד ${selected.target - Math.min(selected.value, selected.target)} כדי להשלים את האות`
+                  : lang === "ar"
+                  ? `بقي ${selected.target - Math.min(selected.value, selected.target)} لإكمال الوسام`
+                  : `${selected.target - Math.min(selected.value, selected.target)} more to earn this recognition`}
+              </p>
+            )}
           </DialogContent>
         )}
       </Dialog>
