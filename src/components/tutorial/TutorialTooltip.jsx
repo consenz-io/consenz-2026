@@ -6,6 +6,7 @@ import { tTutorial } from './tutorialSteps';
 import { useLanguage } from '@/components/LanguageContext';
 import { base44 } from '@/api/base44Client';
 import { scrollBubbleIntoView } from './scrollBubbleIntoView';
+import { resolveTutorialTarget } from './targetElement';
 import { useNavigate } from 'react-router-dom';
 
 const TOOLTIP_WIDTH = 320;
@@ -57,10 +58,13 @@ function computePosition(rect, preferred, isRTL, bubbleH = TOOLTIP_HEIGHT) {
   // Nothing fits the full bubble. Never overlap the target — instead pick the
   // side with the LARGEST gap and let getTooltipStyle cap the bubble's height
   // (top/bottom) to that gap so the bubble stays strictly outside the target.
-  // A horizontal side (left/right) is picked when it has clearly more room,
-  // which handles tall, vertically-centered targets that leave little space
-  // above or below (as in the voting-bar step).
-  return Object.keys(gaps).reduce((a, b) => gaps[b] > gaps[a] ? b : a, 'bottom');
+  // A horizontal side (left/right) only counts when it can hold the bubble's
+  // full width — otherwise the bubble would be pushed off the viewport edge
+  // (it cannot be shrunk horizontally the way top/bottom are capped).
+  const usable = ['top', 'bottom', 'left', 'right'].filter(
+    (p) => (p === 'left' || p === 'right' ? gaps[p] >= TOOLTIP_WIDTH : true)
+  );
+  return usable.reduce((a, b) => gaps[b] > gaps[a] ? b : a, 'bottom');
 }
 
 // `bubbleH` is the measured bubble height (fallback to estimate). The bubble is
@@ -101,14 +105,15 @@ function getTooltipStyle(rect, position, bubbleH = TOOLTIP_HEIGHT) {
         };
       }
     case 'left':
+      // Keep the translated bubble fully on-screen.
       return {
-        left: rect.left - ARROW_SIZE - 8,
+        left: Math.max(TOOLTIP_WIDTH + 8, rect.left - ARROW_SIZE - 8),
         top: Math.max(8, Math.min(vh - bubbleH - 8, centerY - bubbleH / 2)),
         transform: 'translateX(-100%)'
       };
     case 'right':
       return {
-        left: rect.right + ARROW_SIZE + 8,
+        left: Math.min(vw - TOOLTIP_WIDTH - 8, rect.right + ARROW_SIZE + 8),
         top: Math.max(8, Math.min(vh - bubbleH - 8, centerY - bubbleH / 2))
       };
     default:
@@ -250,7 +255,7 @@ export default function TutorialTooltip({
         return;
       }
 
-      const el = document.querySelector(step.targetSelector);
+      const el = resolveTutorialTarget(step.targetSelector);
       if (!el) return; // keep pos=null until element appears
       applyPosition(el);
     }
@@ -292,7 +297,7 @@ export default function TutorialTooltip({
         update();
         return true;
       }
-      const el = document.querySelector(step.targetSelector);
+      const el = resolveTutorialTarget(step.targetSelector);
       if (!el) return false;
       el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
       measureWhenSettled(el);
@@ -322,9 +327,15 @@ export default function TutorialTooltip({
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', update);
+    // The spotlight overlay re-measures the target every 300ms (it can move or
+    // resize without a scroll event — hover-revealed buttons, carousel views,
+    // late layout). Re-measure the bubble on the same cadence so the bubble and
+    // the spotlight never point at different places.
+    const followInterval = setInterval(update, 300);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', update);
+      clearInterval(followInterval);
       if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
       if (pollInterval) clearInterval(pollInterval);
       if (settleRaf) cancelAnimationFrame(settleRaf);
@@ -350,7 +361,7 @@ export default function TutorialTooltip({
     if (repositionedForStepRef.current === step.id) return;
     repositionedForStepRef.current = step.id;
 
-    const el = document.querySelector(step.targetSelector);
+    const el = resolveTutorialTarget(step.targetSelector);
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const bubbleH = tooltipRef.current.getBoundingClientRect().height || TOOLTIP_HEIGHT;

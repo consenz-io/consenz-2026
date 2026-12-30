@@ -12,6 +12,7 @@ import TutorialGhostVoting from './TutorialGhostVoting';
 import TutorialGhostPoints from './TutorialGhostPoints';
 import TutorialMobileSheet from './TutorialMobileSheet';
 import TutorialReturnButton from './TutorialReturnButton';
+import { resolveTutorialTarget } from './targetElement';
 import PointsInfoModal from '@/components/points/PointsInfoModal';
 import { useLanguage } from '@/components/LanguageContext';
 
@@ -194,7 +195,7 @@ export default function TutorialController() {
 
     let attempts = 0;
     const tryScroll = () => {
-      const el = document.querySelector(step.targetSelector);
+      const el = resolveTutorialTarget(step.targetSelector);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else if (attempts < 8) {
@@ -262,7 +263,7 @@ export default function TutorialController() {
     if (!step || !step.targetSelector || step.type === 'closing') return;
 
     const scrollToElement = () => {
-      const el = document.querySelector(step.targetSelector);
+      const el = resolveTutorialTarget(step.targetSelector);
       if (!el) return;
 
       const rect = el.getBoundingClientRect();
@@ -363,7 +364,7 @@ export default function TutorialController() {
     // missing from the DOM (e.g. user navigated away from the document page).
     const timer = setTimeout(() => {
       if (manualNavRef.current) return;
-      const el = document.querySelector(step.targetSelector);
+      const el = resolveTutorialTarget(step.targetSelector);
       if (!el) {
         goNext();
       }
@@ -379,7 +380,7 @@ export default function TutorialController() {
     // No pulse for browse-encourage (section-card is too large for ring animation)
     if (!step || step.type !== 'practice' || step.id === 'browse-encourage') return;
 
-    const el = document.querySelector(step.targetSelector);
+    const el = resolveTutorialTarget(step.targetSelector);
     if (!el) return;
 
     el.classList.add('tutorial-pulse-ring'); // Use CSS animation instead of inline style
@@ -392,7 +393,7 @@ export default function TutorialController() {
     const step = TUTORIAL_STEPS[currentStep];
     if (!step || !step.targetSelector || step.type === 'closing') return;
 
-    const el = document.querySelector(step.targetSelector);
+    const el = resolveTutorialTarget(step.targetSelector);
     if (!el) return;
 
     el.classList.add('tutorial-highlight-target');

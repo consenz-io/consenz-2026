@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { resolveTutorialTarget } from './targetElement';
 
 // Extra breathing room around a spotlight so the target's blue outline and its
 // glow/ring animations are not clipped by the scrim edge.
 const HOLE_PADDING = 10;
 
 function rectOf(selector) {
-  if (!selector) return null;
-  const el = document.querySelector(selector);
+  const el = resolveTutorialTarget(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();
   if (r.width === 0 && r.height === 0) return null;
