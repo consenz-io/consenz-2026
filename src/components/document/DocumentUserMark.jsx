@@ -44,7 +44,7 @@ export default function DocumentUserMark({ suggestions = [], allVotes = [], user
     >
       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-900">
         <PenLine className="w-4 h-4" aria-hidden="true" />
-        {t("Your contribution on this document", "התרומה שלך במסמך", "مساهمتك في هذا المستند")}
+        {t("Your contribution to this document", "התרומה שלך למסמך", "مساهمتك في هذا المستند")}
         <Chevron className="w-4 h-4 text-blue-700" aria-hidden="true" />
       </span>
 

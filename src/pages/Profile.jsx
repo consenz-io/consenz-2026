@@ -114,14 +114,25 @@ export default function Profile() {
 
   const { userSuggestions, userComments, acceptedSuggestions, isLoadingActivity } = useProfileActivity(user?.id);
 
-  // Deep link from the document page — scroll to the contribution card.
+  // Deep link from the document page — scroll to the contribution card once
+  // the page has rendered and its activity data has finished loading.
+  const scrolledToActivityRef = React.useRef(false);
   React.useEffect(() => {
-    if (location.hash !== '#activity' || isLoading || isLoadingActivity) return;
+    if (location.hash !== '#activity') {
+      scrolledToActivityRef.current = false;
+      return;
+    }
+    if (!user?.id || isLoading || isLoadingActivity) return;
+    if (scrolledToActivityRef.current) return;
+
     const timer = setTimeout(() => {
-      document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 150);
+      const el = document.getElementById('activity');
+      if (!el) return;
+      scrolledToActivityRef.current = true;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
     return () => clearTimeout(timer);
-  }, [location.hash, isLoading, isLoadingActivity]);
+  }, [location.hash, user?.id, isLoading, isLoadingActivity]);
 
   const [formData, setFormData] = useState({
     full_name: user?.full_name || "",
