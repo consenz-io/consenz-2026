@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -99,24 +99,24 @@ export default function ProfileBadges({ userId }) {
 
   return (
     <Card className="bg-white overflow-hidden w-full max-w-full">
-      <CardHeader className="p-3 md:p-4 pb-2 md:pb-2">
-        <CardTitle className="text-base md:text-lg break-words">
-          {lang === "he" ? "תגים" : lang === "ar" ? "شارات" : "Badges"}
-          <span className="ms-2 text-xs font-semibold text-amber-700">
+      <div className="flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 overflow-x-auto">
+        <div className="flex items-baseline gap-1.5 shrink-0">
+          <span className="text-sm md:text-base font-bold text-slate-900 whitespace-nowrap">
+            {lang === "he" ? "תגים" : lang === "ar" ? "شارات" : "Badges"}
+          </span>
+          <span className="text-xs font-semibold text-amber-700 whitespace-nowrap">
             {earnedCount}/{badges.length || 5}
           </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-3 md:p-4 pt-0 md:pt-0">
+        </div>
         {isLoading ? (
           <div className="flex items-center gap-2">
             {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="w-10 h-10 rounded-full" />
+              <Skeleton key={i} className="w-9 h-9 rounded-full shrink-0" />
             ))}
           </div>
         ) : (
           <TooltipProvider delayDuration={200}>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               {badges.map((badge) => {
                 const meta = BADGE_META[badge.key];
                 if (!meta) return null;
@@ -129,16 +129,16 @@ export default function ProfileBadges({ userId }) {
                         type="button"
                         onClick={() => setSelected(badge)}
                         aria-label={meta.title[lang]}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-transform hover:scale-110 focus-visible:scale-110 ${
+                        className={`w-9 h-9 rounded-full flex items-center justify-center border-2 shrink-0 transition-transform hover:scale-110 focus-visible:scale-110 ${
                           badge.earned
                             ? "bg-amber-500 border-amber-500 text-white"
                             : "bg-slate-100 border-slate-200 text-slate-400"
                         }`}
                       >
                         {badge.earned ? (
-                          <Icon className="w-5 h-5" aria-hidden="true" />
+                          <Icon className="w-4 h-4" aria-hidden="true" />
                         ) : (
-                          <Lock className="w-4 h-4" aria-hidden="true" />
+                          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                         )}
                       </button>
                     </TooltipTrigger>
@@ -155,7 +155,7 @@ export default function ProfileBadges({ userId }) {
             </div>
           </TooltipProvider>
         )}
-      </CardContent>
+      </div>
 
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}>
         {selected && selectedMeta && (
