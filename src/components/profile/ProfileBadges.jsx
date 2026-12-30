@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { FileCheck, ThumbsUp, Languages, Shield, Heart, Lock } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 
@@ -15,6 +17,11 @@ const BADGE_META = {
       en: "3 accepted proposals",
       ar: "3 اقتراحات تمت الموافقة عليها",
     },
+    long: {
+      he: "הצעות שקיבלו תמיכה קהילתית ואושרו. התג מוענק כששלוש הצעות שאושרו.",
+      en: "Proposals that earned community support and were accepted. Awarded for 3 accepted proposals.",
+      ar: "اقتراحات حصلت على دعم المجتمع وتمت الموافقة عليها. تُمنح عند الموافقة على 3 اقتراحات.",
+    },
   },
   decided_votes: {
     icon: ThumbsUp,
@@ -23,6 +30,11 @@ const BADGE_META = {
       he: "הצבעה על 20 הצעות שהוכרעו",
       en: "Voted on 20 decided proposals",
       ar: "تصويت على 20 اقتراحًا حُسمت",
+    },
+    long: {
+      he: "הצבעה על הצעות שהגיעו להכרעה, בין אם התקבלו ובין אם נדחו. התג מוענק אחרי 20 הצבעות כאלה.",
+      en: "Voting on proposals that reached a decision, whether accepted or rejected. Awarded after 20 such votes.",
+      ar: "التصويت على اقتراحات وصلت إلى قرار، سواء قُبلت أو رُفضت. تُمنح بعد 20 تصويتًا من هذا النوع.",
     },
   },
   translation_approved: {
@@ -33,6 +45,11 @@ const BADGE_META = {
       en: "An approved translation suggestion",
       ar: "ترجمة مقترحة تمت الموافقة عليها",
     },
+    long: {
+      he: "הצעת תרגום שאושרה והפכה לגרסה הרשמית של טקסט במסמך או בממשק.",
+      en: "A translation suggestion that was approved as the official version of a text in a document or in the interface.",
+      ar: "اقتراح ترجمة تمت الموافقة عليه ليصبح النسخة الرسمية لنص في مستند أو في الواجهة.",
+    },
   },
   minority_voice: {
     icon: Shield,
@@ -41,6 +58,11 @@ const BADGE_META = {
       he: "הצבעה נגד הצעה שהתקבלה",
       en: "Voted against an accepted proposal",
       ar: "تصويت ضد اقتراح تم قبوله",
+    },
+    long: {
+      he: "הצבעה נגד הצעה שהתקבלה היא חלק לגיטימי מהדיון ומגנה על קול המיעוט. התג מוענק על הצבעה כזו.",
+      en: "Voting against a proposal that passed is a legitimate part of the discussion and protects the minority voice. Awarded for such a vote.",
+      ar: "التصويت ضد اقتراح تم قبوله جزء مشروع من النقاش ويحمي صوت الأقلية. تُمنح على تصويت كهذا.",
     },
   },
   community_voice: {
@@ -51,12 +73,18 @@ const BADGE_META = {
       en: "5 likes on comments",
       ar: "5 إعجابات على التعليقات",
     },
+    long: {
+      he: "תגובות שקיבלו לייקים מהקהילה. התג מוענק אחרי 5 לייקים.",
+      en: "Comments that received likes from the community. Awarded after 5 likes.",
+      ar: "تعليقات حصلت على إعجابات من المجتمع. تُمنح بعد 5 إعجابات.",
+    },
   },
 };
 
 export default function ProfileBadges({ userId }) {
   const { language } = useLanguage();
   const lang = language === "he" ? "he" : language === "ar" ? "ar" : "en";
+  const [selected, setSelected] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["userBadges", userId],
@@ -67,6 +95,7 @@ export default function ProfileBadges({ userId }) {
 
   const badges = data?.badges || [];
   const earnedCount = badges.filter((b) => b.earned).length;
+  const selectedMeta = selected ? BADGE_META[selected.key] : null;
 
   return (
     <Card className="bg-white overflow-hidden w-full max-w-full">
@@ -77,69 +106,87 @@ export default function ProfileBadges({ userId }) {
             {earnedCount}/{badges.length || 5}
           </span>
         </CardTitle>
-        <CardDescription className="text-xs md:text-sm break-words">
-          {lang === "he"
-            ? "על התנהגות שמקדמת דיון, לא על כמות"
-            : lang === "ar"
-            ? "على السلوك الذي يعزز النقاش، لا الكمية"
-            : "For behaviour that advances discussion, not volume"}
-        </CardDescription>
       </CardHeader>
       <CardContent className="p-3 md:p-4 pt-0 md:pt-0">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="flex items-center gap-2">
             {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-11 w-full" />
+              <Skeleton key={i} className="w-10 h-10 rounded-full" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {badges.map((badge) => {
-              const meta = BADGE_META[badge.key];
-              if (!meta) return null;
-              const Icon = meta.icon;
-              const progress = Math.min(badge.value, badge.target);
-              return (
-                <div
-                  key={badge.key}
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${
-                    badge.earned
-                      ? "border-amber-300 bg-amber-50"
-                      : "border-slate-200 bg-slate-50 opacity-80"
-                  }`}
-                >
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                      badge.earned ? "bg-amber-500 text-white" : "bg-slate-200 text-slate-400"
-                    }`}
-                  >
-                    {badge.earned ? (
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <p
-                      className={`text-xs font-bold ${
-                        badge.earned ? "text-amber-900" : "text-slate-600"
-                      }`}
-                    >
-                      {meta.title[lang]}
-                      {!badge.earned && (
-                        <span className="ms-1.5 text-[11px] font-semibold text-slate-500">
-                          {progress}/{badge.target}
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-[11px] text-slate-600 leading-tight">{meta.desc[lang]}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <TooltipProvider delayDuration={200}>
+            <div className="flex flex-wrap items-center gap-2">
+              {badges.map((badge) => {
+                const meta = BADGE_META[badge.key];
+                if (!meta) return null;
+                const Icon = meta.icon;
+                const progress = Math.min(badge.value, badge.target);
+                return (
+                  <Tooltip key={badge.key}>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(badge)}
+                        aria-label={meta.title[lang]}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-transform hover:scale-110 focus-visible:scale-110 ${
+                          badge.earned
+                            ? "bg-amber-500 border-amber-500 text-white"
+                            : "bg-slate-100 border-slate-200 text-slate-400"
+                        }`}
+                      >
+                        {badge.earned ? (
+                          <Icon className="w-5 h-5" aria-hidden="true" />
+                        ) : (
+                          <Lock className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="text-center max-w-[220px]">
+                      <p className="font-bold text-sm">{meta.title[lang]}</p>
+                      <p className="text-xs">
+                        {meta.desc[lang]}
+                        {!badge.earned && ` · ${progress}/${badge.target}`}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </div>
+          </TooltipProvider>
         )}
       </CardContent>
+
+      <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}>
+        {selected && selectedMeta && (
+          <DialogContent className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <span
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                    selected.earned ? "bg-amber-500 text-white" : "bg-slate-200 text-slate-500"
+                  }`}
+                >
+                  {selected.earned ? (
+                    <selectedMeta.icon className="w-5 h-5" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </span>
+                {selectedMeta.title[lang]}
+              </DialogTitle>
+              <DialogDescription className="text-sm text-slate-600">
+                {selectedMeta.desc[lang]}
+                {" · "}
+                {selected.earned
+                  ? lang === "he" ? "הושג" : lang === "ar" ? "تم التحقيق" : "Earned"
+                  : `${Math.min(selected.value, selected.target)}/${selected.target}`}
+              </DialogDescription>
+            </DialogHeader>
+            <p className="text-sm text-slate-700 leading-relaxed">{selectedMeta.long[lang]}</p>
+          </DialogContent>
+        )}
+      </Dialog>
     </Card>
   );
 }
