@@ -48,40 +48,46 @@ const BADGE_META = {
     icon: Heart,
     title: { he: "קול בקהילה", en: "Community voice", ar: "صوت المجتمع" },
     long: {
-      he: "תגובות שקיבלו לייקים מהקהילה. הדיון שלך עזר לאחרים להבין את ההצעה.",
-      en: "Comments that received likes from the community. Your discussion helped others understand the proposal.",
-      ar: "تعليقات حصلت على إعجابات من المجتمع. ساعد نقاشك الآخرين على فهم الاقتراح.",
+      he: "תגובות שקיבלו לייקים מהקהילה. הדיון עזר לאחרים להבין את ההצעה.",
+      en: "Comments that received likes from the community. The discussion helped others understand the proposal.",
+      ar: "تعليقات حصلت على إعجابات من المجتمع. ساعد النقاش الآخرين على فهم الاقتراح.",
     },
   },
 };
 
 const TEXT = {
   he: {
-    ownTitle: "ההשפעה שלך",
-    otherTitle: (name) => `ההשפעה של ${name}`,
-    subtitle: "אלה תגים שמקבלים אחרי פעולה שתורמת לקהילה ולקידום המסמך וההחלטות המשותפות",
+    ownTitle: "התרומה שלך",
+    otherTitle: (name) => `התרומה של ${name}`,
+    ownSubtitle: "התגים שלך מוענקים כהוקרה על פעולות שתרמו לקידום מסמכים והחלטות משותפות.",
+    otherSubtitle: (name) => `התגים של ${name} מוענקים כהוקרה על פעולות שתרמו לקידום מסמכים והחלטות משותפות.`,
+    badgeLabel: "תג על תרומה לקהילה",
     accepted: "הצעות שאושרו",
     decided: "הצבעות שהכריעו",
-    emptyOwn: "עדיין אין תגים. תגים מוענקים אחרי פעולה שתורמת לקהילה.",
-    emptyOther: "עדיין אין תגים על תרומה לקהילה.",
+    emptyOwn: "עדיין אין לך תגים. תגים מוענקים על פעולות שתורמות לקהילה.",
+    emptyOther: (name) => `עדיין אין ל${name} תגים על תרומה לקהילה.`,
   },
   en: {
-    ownTitle: "Your impact",
-    otherTitle: (name) => `${name}'s impact`,
-    subtitle: "These are badges earned for actions that contribute to the community and move documents and shared decisions forward",
+    ownTitle: "Your contribution",
+    otherTitle: (name) => `${name}'s contribution`,
+    ownSubtitle: "Your badges are awarded in recognition of actions that helped move documents and shared decisions forward.",
+    otherSubtitle: (name) => `${name}'s badges are awarded in recognition of actions that helped move documents and shared decisions forward.`,
+    badgeLabel: "Badge for contributing to the community",
     accepted: "Accepted proposals",
     decided: "Deciding votes",
     emptyOwn: "No badges yet. Badges are awarded for actions that contribute to the community.",
-    emptyOther: "No contribution badges yet.",
+    emptyOther: (name) => `${name} has no contribution badges yet.`,
   },
   ar: {
-    ownTitle: "تأثيرك",
-    otherTitle: (name) => `تأثير ${name}`,
-    subtitle: "هذه شارات تُمنح بعد فعل يساهم في المجتمع ويدفع المستندات والقرارات المشتركة قدمًا",
+    ownTitle: "مساهمتك",
+    otherTitle: (name) => `مساهمة ${name}`,
+    ownSubtitle: "شاراتك تُمنح تقديرًا لأفعال ساعدت في دفع المستندات والقرارات المشتركة قدمًا.",
+    otherSubtitle: (name) => `شارات ${name} تُمنح تقديرًا لأفعال ساعدت في دفع المستندات والقرارات المشتركة قدمًا.`,
+    badgeLabel: "شارة على المساهمة في المجتمع",
     accepted: "اقتراحات تمت الموافقة عليها",
     decided: "تصويتات حاسمة",
-    emptyOwn: "لا توجد شارات بعد. تُمنح الشارات بعد فعل يساهم في المجتمع.",
-    emptyOther: "لا توجد شارات مساهمة بعد.",
+    emptyOwn: "لا توجد شارات بعد. تُمنح الشارات على أفعال تساهم في المجتمع.",
+    emptyOther: (name) => `ليس لدى ${name} شارات مساهمة بعد.`,
   },
 };
 
@@ -110,7 +116,9 @@ export default function ProfileBadges({ userId, userName, isOwnProfile }) {
       <h2 className="text-base md:text-lg font-bold text-slate-900">
         {isOwnProfile ? text.ownTitle : text.otherTitle(userName || "")}
       </h2>
-      <p className="text-xs md:text-sm text-slate-600 mt-1">{text.subtitle}</p>
+      <p className="text-xs md:text-sm text-slate-600 mt-1">
+        {isOwnProfile ? text.ownSubtitle : text.otherSubtitle(userName || "")}
+      </p>
 
       {!isLoading && (
         <div className="flex flex-wrap gap-2 mt-3">
@@ -154,7 +162,7 @@ export default function ProfileBadges({ userId, userName, isOwnProfile }) {
         </div>
       ) : (
         <p className="text-xs md:text-sm text-slate-500 mt-3">
-          {isOwnProfile ? text.emptyOwn : text.emptyOther}
+          {isOwnProfile ? text.emptyOwn : text.emptyOther(userName || "")}
         </p>
       )}
 
@@ -169,7 +177,7 @@ export default function ProfileBadges({ userId, userName, isOwnProfile }) {
                 {selectedMeta.title[lang]}
               </DialogTitle>
               <DialogDescription className="text-sm text-slate-600">
-                {isOwnProfile ? text.ownTitle : text.otherTitle(userName || "")}
+                {text.badgeLabel}
               </DialogDescription>
             </DialogHeader>
             <p className="text-sm text-slate-700 leading-relaxed">{selectedMeta.long[lang]}</p>
