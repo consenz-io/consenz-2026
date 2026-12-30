@@ -1,5 +1,7 @@
 import React from "react";
-import { PenLine, FileCheck, ThumbsUp, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { PenLine, FileCheck, ThumbsUp, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 
 /**
@@ -31,14 +33,19 @@ export default function DocumentUserMark({ suggestions = [], allVotes = [], user
 
   const t = (en, he, ar) => (language === "he" ? he : language === "ar" ? ar : en);
 
+  const Chevron = isRTL ? ChevronLeft : ChevronRight;
+
   return (
-    <div
-      className="w-full rounded-xl border border-blue-200 bg-blue-50/70 p-3 flex flex-wrap items-center gap-x-4 gap-y-2"
+    <Link
+      to={`${createPageUrl("Profile")}#activity`}
+      className="w-full rounded-xl border border-blue-200 bg-blue-50/70 p-3 flex flex-wrap items-center gap-x-4 gap-y-2 hover:bg-blue-100 hover:border-blue-400 transition-colors cursor-pointer"
       dir={isRTL ? "rtl" : "ltr"}
+      aria-label={t("Open your contribution on your profile", "מעבר לתרומה שלך בעמוד הפרופיל", "فتح مساهمتك في صفحة الملف الشخصي")}
     >
       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-900">
         <PenLine className="w-4 h-4" aria-hidden="true" />
-        {t("Your mark on this document", "החתימה שלך במסמך", "بصمتك في هذا المستند")}
+        {t("Your contribution on this document", "התרומה שלך במסמך", "مساهمتك في هذا المستند")}
+        <Chevron className="w-4 h-4 text-blue-700" aria-hidden="true" />
       </span>
 
       {acceptedCount > 0 && (
@@ -79,6 +86,6 @@ export default function DocumentUserMark({ suggestions = [], allVotes = [], user
               )}
         </span>
       )}
-    </div>
+    </Link>
   );
 }

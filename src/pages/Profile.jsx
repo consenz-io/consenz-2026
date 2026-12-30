@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation, Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import { userProfileCache } from "@/components/utils/cache";
 
 export default function Profile() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { t, isRTL, language } = useLanguage();
   const [searchParams] = useSearchParams();
@@ -112,6 +113,15 @@ export default function Profile() {
   });
 
   const { userSuggestions, userComments, acceptedSuggestions, isLoadingActivity } = useProfileActivity(user?.id);
+
+  // Deep link from the document page — scroll to the contribution card.
+  React.useEffect(() => {
+    if (location.hash !== '#activity' || isLoading || isLoadingActivity) return;
+    const timer = setTimeout(() => {
+      document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [location.hash, isLoading, isLoadingActivity]);
 
   const [formData, setFormData] = useState({
     full_name: user?.full_name || "",
@@ -633,7 +643,7 @@ export default function Profile() {
 
         }
 
-        <Card className="bg-white overflow-hidden w-full max-w-full">
+        <Card id="activity" className="bg-white overflow-hidden w-full max-w-full scroll-mt-24">
           <CardHeader className="p-3 md:p-6">
             <CardTitle className="break-words">{t('activitySummary')}</CardTitle>
             <CardDescription className="break-words">
